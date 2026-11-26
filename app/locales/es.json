@@ -162,7 +162,25 @@
         "noMicrophonesFound": "No se encontraron micrófonos",
         "noSpeakersFound": "No se encontraron altavoces",
         "pushNotifications": "Notificaciones push",
-        "testPush": "Probar"
+        "testPush": "Probar",
+        "backgroundTitle": "Fondo de la sala",
+        "backgroundUpload": "Subir imagen",
+        "backgroundRemove": "Quitar imagen",
+        "backgroundInvalidFile": "Selecciona un archivo de imagen válido",
+        "backgroundTooLarge": "La imagen es demasiado grande (máx. __size__ MB)",
+        "backgroundLoadFailed": "No se pudo cargar la imagen seleccionada",
+        "backgroundNotSaved": "Fondo aplicado, pero es demasiado grande para guardarlo para la próxima vez",
+        "backgroundNames": {
+            "none": "Ninguno",
+            "classic": "Clásico",
+            "aurora": "Aurora",
+            "mountains": "Montañas",
+            "lounge": "Salón",
+            "waves": "Olas",
+            "ocean": "Océano",
+            "city": "Ciudad",
+            "custom": "Mi imagen"
+        }
     },
     "chat": {
         "addEmoji": "Agregar emoji",

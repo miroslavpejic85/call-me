@@ -162,7 +162,25 @@
         "noMicrophonesFound": "未找到麦克风",
         "noSpeakersFound": "未找到扬声器",
         "pushNotifications": "推送通知",
-        "testPush": "测试"
+        "testPush": "测试",
+        "backgroundTitle": "房间背景",
+        "backgroundUpload": "上传图片",
+        "backgroundRemove": "移除图片",
+        "backgroundInvalidFile": "请选择有效的图片文件",
+        "backgroundTooLarge": "图片过大（最大 __size__ MB）",
+        "backgroundLoadFailed": "无法加载所选图片",
+        "backgroundNotSaved": "背景已应用，但图片过大，无法保存以供下次使用",
+        "backgroundNames": {
+            "none": "无",
+            "classic": "经典",
+            "aurora": "极光",
+            "mountains": "山脉",
+            "lounge": "休息室",
+            "waves": "波浪",
+            "ocean": "海洋",
+            "city": "城市",
+            "custom": "我的图片"
+        }
     },
     "chat": {
         "addEmoji": "添加表情",

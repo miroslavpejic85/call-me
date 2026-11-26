@@ -7,7 +7,7 @@
  * @link    Live demo: https://cme.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/cme/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.6.00
+ * @version 1.6.10
  */
 
 // This user agent
@@ -113,6 +113,10 @@ const declineCallBtn = document.getElementById('declineCallBtn');
 const pushNotificationGroup = document.getElementById('pushNotificationGroup');
 const pushNotificationToggle = document.getElementById('pushNotificationToggle');
 const pushTestBtn = document.getElementById('pushTestBtn');
+const roomBackgroundGrid = document.getElementById('roomBackgroundGrid');
+const roomBackgroundFile = document.getElementById('roomBackgroundFile');
+const roomBackgroundUploadBtn = document.getElementById('roomBackgroundUploadBtn');
+const roomBackgroundRemoveBtn = document.getElementById('roomBackgroundRemoveBtn');
 
 // Ensure app is defined, even if config.js is not loaded
 const app = window.myAppConfig || {};
@@ -192,6 +196,23 @@ let outgoingTransfer = null;
 let incomingTransfer = null;
 let fileTransferStatusEl = null;
 
+// Room background state (persisted locally, not shared with the peer)
+const ROOM_BG_STORAGE_KEY = 'callMeRoomBackground';
+const ROOM_BG_CUSTOM_STORAGE_KEY = 'callMeRoomBackgroundCustom';
+const ROOM_BG_MAX_FILE_MB = 15;
+const ROOM_BG_MAX_DIMENSION = 1920;
+const ROOM_BG_PRESETS = [
+    { id: 'none' },
+    { id: 'classic', url: '/background.jpg', thumb: '/backgrounds/thumbs/classic.jpg' },
+    ...['aurora', 'mountains', 'lounge', 'waves', 'ocean', 'city'].map((id) => ({
+        id,
+        url: `/backgrounds/${id}.jpg`,
+        thumb: `/backgrounds/thumbs/${id}.jpg`,
+    })),
+];
+let roomBackgroundCustomUrl = null;
+let currentRoomBackground = 'none';
+
 // On html page loaded...
 document.addEventListener('DOMContentLoaded', async function () {
     observeDecorativeIcons();
@@ -200,6 +221,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     handleConfig();
     handleToolTip();
     handleLocalStorage();
+    initRoomBackground();
     const password = await resolveHostPassword();
     if (password === null) return; // User cancelled or exhausted retries
     initSocket(password);
@@ -524,6 +546,196 @@ function handleLocalStorage() {
     });
 
     syncJoinToggleAvailability();
+}
+
+// Restore the saved room background and wire up the settings picker
+function initRoomBackground() {
+    roomBackgroundCustomUrl = readRoomBackgroundStorage(ROOM_BG_CUSTOM_STORAGE_KEY);
+    currentRoomBackground = applyRoomBackground(readRoomBackgroundStorage(ROOM_BG_STORAGE_KEY) || 'none');
+    renderRoomBackgroundGrid();
+
+    roomBackgroundGrid.addEventListener('keydown', handleRoomBackgroundKeydown);
+    roomBackgroundUploadBtn.addEventListener('click', () => roomBackgroundFile.click());
+    roomBackgroundFile.addEventListener('change', handleRoomBackgroundFile);
+    roomBackgroundRemoveBtn.addEventListener('click', handleRoomBackgroundRemove);
+}
+
+function readRoomBackgroundStorage(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch (e) {
+        return null;
+    }
+}
+
+function writeRoomBackgroundStorage(key, value) {
+    try {
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+        return true;
+    } catch (e) {
+        console.warn('Unable to persist room background:', e);
+        return false;
+    }
+}
+
+function getRoomBackgroundUrl(id) {
+    if (id === 'custom') return roomBackgroundCustomUrl;
+    const preset = ROOM_BG_PRESETS.find((p) => p.id === id);
+    return preset ? preset.url || null : null;
+}
+
+// Apply a background by id; unknown/unavailable ids fall back to 'none'. Returns the applied id.
+function applyRoomBackground(id) {
+    const url = getRoomBackgroundUrl(id);
+    const rootStyle = document.documentElement.style;
+    if (url) rootStyle.setProperty('--room-bg-image', `url("${url}")`);
+    else rootStyle.removeProperty('--room-bg-image');
+    document.body.classList.toggle('has-room-bg', !!url);
+    const applied = url ? id : 'none';
+    updateRoomBackgroundSelection(applied);
+    return applied;
+}
+
+function selectRoomBackground(id) {
+    currentRoomBackground = applyRoomBackground(id);
+    writeRoomBackgroundStorage(ROOM_BG_STORAGE_KEY, currentRoomBackground);
+}
+
+function renderRoomBackgroundGrid() {
+    const items = roomBackgroundCustomUrl
+        ? [...ROOM_BG_PRESETS, { id: 'custom', thumb: roomBackgroundCustomUrl }]
+        : ROOM_BG_PRESETS;
+    roomBackgroundGrid.replaceChildren(...items.map(createRoomBackgroundTile));
+    updateRoomBackgroundSelection(currentRoomBackground);
+    elemDisplay(roomBackgroundRemoveBtn, !!roomBackgroundCustomUrl, 'flex');
+}
+
+function createRoomBackgroundTile({ id, thumb }) {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'room-bg-tile';
+    tile.dataset.bg = id;
+    tile.setAttribute('role', 'radio');
+
+    const preview = document.createElement('span');
+    preview.className = 'room-bg-preview';
+    preview.setAttribute('aria-hidden', 'true');
+    if (thumb) {
+        preview.style.backgroundImage = `url("${thumb}")`;
+    } else {
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-ban';
+        preview.appendChild(icon);
+    }
+
+    const labelKey = `settings.backgroundNames.${id}`;
+    const label = document.createElement('span');
+    label.className = 'room-bg-label';
+    label.setAttribute('data-i18n', labelKey);
+    label.textContent = t(labelKey);
+
+    tile.append(preview, label);
+    tile.addEventListener('click', () => selectRoomBackground(id));
+    return tile;
+}
+
+function updateRoomBackgroundSelection(id) {
+    if (!roomBackgroundGrid) return;
+    roomBackgroundGrid.querySelectorAll('.room-bg-tile').forEach((tile) => {
+        const selected = tile.dataset.bg === id;
+        tile.classList.toggle('selected', selected);
+        tile.setAttribute('aria-checked', String(selected));
+        tile.tabIndex = selected ? 0 : -1;
+    });
+}
+
+// Radio-group keyboard navigation (arrows / Home / End move and select)
+function handleRoomBackgroundKeydown(e) {
+    const tiles = [...roomBackgroundGrid.querySelectorAll('.room-bg-tile')];
+    const index = tiles.indexOf(document.activeElement);
+    if (index === -1) return;
+    const moves = {
+        ArrowRight: index + 1,
+        ArrowDown: index + 1,
+        ArrowLeft: index - 1,
+        ArrowUp: index - 1,
+        Home: 0,
+        End: tiles.length - 1,
+    };
+    if (!(e.key in moves)) return;
+    e.preventDefault();
+    const next = tiles[(moves[e.key] + tiles.length) % tiles.length];
+    selectRoomBackground(next.dataset.bg);
+    next.focus();
+}
+
+async function handleRoomBackgroundFile(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = ''; // Allow re-selecting the same file
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        toast(t('settings.backgroundInvalidFile'), 'warning');
+        return;
+    }
+    if (file.size > ROOM_BG_MAX_FILE_MB * 1024 * 1024) {
+        toast(t('settings.backgroundTooLarge', { size: ROOM_BG_MAX_FILE_MB }), 'warning');
+        return;
+    }
+
+    let dataUrl;
+    try {
+        dataUrl = await resizeImageToDataUrl(file, ROOM_BG_MAX_DIMENSION);
+    } catch (error) {
+        handleError(t('settings.backgroundLoadFailed'), error);
+        return;
+    }
+
+    roomBackgroundCustomUrl = dataUrl;
+    const saved = writeRoomBackgroundStorage(ROOM_BG_CUSTOM_STORAGE_KEY, dataUrl);
+    // Drop any older stored image so a reload can't resurrect it
+    if (!saved) writeRoomBackgroundStorage(ROOM_BG_CUSTOM_STORAGE_KEY, null);
+    renderRoomBackgroundGrid();
+    selectRoomBackground('custom');
+    if (!saved) toast(t('settings.backgroundNotSaved'), 'warning', 'top', 5000);
+}
+
+function handleRoomBackgroundRemove() {
+    roomBackgroundCustomUrl = null;
+    writeRoomBackgroundStorage(ROOM_BG_CUSTOM_STORAGE_KEY, null);
+    if (currentRoomBackground === 'custom') selectRoomBackground('none');
+    renderRoomBackgroundGrid();
+}
+
+// Downscale and re-encode as JPEG so the image fits comfortably in localStorage
+function resizeImageToDataUrl(file, maxDimension) {
+    return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            const { naturalWidth: width, naturalHeight: height } = img;
+            if (!width || !height) {
+                reject(new Error('Image has no intrinsic size'));
+                return;
+            }
+            const scale = Math.min(1, maxDimension / Math.max(width, height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#080b10'; // Backdrop for transparent images
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('Unable to decode image'));
+        };
+        img.src = objectUrl;
+    });
 }
 
 // Disable the sign-in camera/mic switches when the device is missing or permission is blocked

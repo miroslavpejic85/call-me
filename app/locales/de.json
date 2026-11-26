@@ -162,7 +162,25 @@
         "noMicrophonesFound": "Keine Mikrofone gefunden",
         "noSpeakersFound": "Keine Lautsprecher gefunden",
         "pushNotifications": "Push-Benachrichtigungen",
-        "testPush": "Test"
+        "testPush": "Test",
+        "backgroundTitle": "Raumhintergrund",
+        "backgroundUpload": "Bild hochladen",
+        "backgroundRemove": "Bild entfernen",
+        "backgroundInvalidFile": "Bitte wähle eine gültige Bilddatei",
+        "backgroundTooLarge": "Bild ist zu groß (max. __size__ MB)",
+        "backgroundLoadFailed": "Das ausgewählte Bild konnte nicht geladen werden",
+        "backgroundNotSaved": "Hintergrund angewendet, aber zu groß, um ihn für das nächste Mal zu speichern",
+        "backgroundNames": {
+            "none": "Keiner",
+            "classic": "Klassisch",
+            "aurora": "Polarlicht",
+            "mountains": "Berge",
+            "lounge": "Lounge",
+            "waves": "Wellen",
+            "ocean": "Ozean",
+            "city": "Stadt",
+            "custom": "Mein Bild"
+        }
     },
     "chat": {
         "addEmoji": "Emoji hinzufügen",

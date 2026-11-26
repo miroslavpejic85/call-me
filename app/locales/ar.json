@@ -162,7 +162,25 @@
         "noMicrophonesFound": "لم يتم العثور على ميكروفونات",
         "noSpeakersFound": "لم يتم العثور على مكبرات صوت",
         "pushNotifications": "إشعارات الدفع",
-        "testPush": "اختبار"
+        "testPush": "اختبار",
+        "backgroundTitle": "خلفية الغرفة",
+        "backgroundUpload": "رفع صورة",
+        "backgroundRemove": "إزالة الصورة",
+        "backgroundInvalidFile": "يرجى اختيار ملف صورة صالح",
+        "backgroundTooLarge": "الصورة كبيرة جدًا (الحد الأقصى __size__ ميغابايت)",
+        "backgroundLoadFailed": "تعذر تحميل الصورة المحددة",
+        "backgroundNotSaved": "تم تطبيق الخلفية، لكنها كبيرة جدًا لحفظها للمرة القادمة",
+        "backgroundNames": {
+            "none": "بلا",
+            "classic": "كلاسيكي",
+            "aurora": "الشفق",
+            "mountains": "جبال",
+            "lounge": "صالة",
+            "waves": "أمواج",
+            "ocean": "محيط",
+            "city": "مدينة",
+            "custom": "صورتي"
+        }
     },
     "chat": {
         "addEmoji": "إضافة إيموجي",

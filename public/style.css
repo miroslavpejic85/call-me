@@ -2993,6 +2993,84 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     color: white;
 }
 
+/* Room background picker */
+.room-bg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 10px;
+}
+
+.room-bg-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+    cursor: pointer;
+}
+
+.room-bg-preview {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 2px solid var(--border-subtle);
+    border-radius: var(--border-radius-sm);
+    background: linear-gradient(145deg, #171e28, #0c1016) center / cover no-repeat;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    transition:
+        border-color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.room-bg-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.room-bg-tile:hover .room-bg-preview {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+}
+
+.room-bg-tile:hover,
+.room-bg-tile.selected {
+    color: var(--text-color);
+}
+
+.room-bg-tile.selected .room-bg-preview {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.35);
+}
+
+.room-bg-tile:focus-visible .room-bg-preview {
+    box-shadow: var(--focus-ring);
+}
+
+/* Applied room background (local preference) */
+body.has-room-bg #roomPage {
+    background:
+        var(--room-bg-image) center / cover no-repeat,
+        #080b10;
+}
+
+body.has-room-bg #remoteVideoContainer {
+    background: rgba(8, 12, 18, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+body.has-room-bg #remoteVideoContainer > .camera-off-overlay {
+    background: rgba(8, 12, 18, 0.55);
+}
+
 /* Mobile Responsive Styles */
 @media (max-width: 768px) {
     .user-sidebar {

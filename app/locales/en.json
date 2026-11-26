@@ -166,7 +166,25 @@
         "noMicrophonesFound": "No microphones found",
         "noSpeakersFound": "No speakers found",
         "pushNotifications": "Push Notifications",
-        "testPush": "Test"
+        "testPush": "Test",
+        "backgroundTitle": "Room Background",
+        "backgroundUpload": "Upload Image",
+        "backgroundRemove": "Remove Image",
+        "backgroundInvalidFile": "Please select a valid image file",
+        "backgroundTooLarge": "Image is too large (max __size__ MB)",
+        "backgroundLoadFailed": "Could not load the selected image",
+        "backgroundNotSaved": "Background applied, but it is too large to be saved for next time",
+        "backgroundNames": {
+            "none": "None",
+            "classic": "Classic",
+            "aurora": "Aurora",
+            "mountains": "Mountains",
+            "lounge": "Lounge",
+            "waves": "Waves",
+            "ocean": "Ocean",
+            "city": "City",
+            "custom": "My Image"
+        }
     },
     "chat": {
         "addEmoji": "Add emoji",

@@ -162,7 +162,25 @@
         "noMicrophonesFound": "कोई माइक्रोफ़ोन नहीं मिला",
         "noSpeakersFound": "कोई स्पीकर नहीं मिला",
         "pushNotifications": "पुश सूचनाएं",
-        "testPush": "परीक्षण"
+        "testPush": "परीक्षण",
+        "backgroundTitle": "रूम बैकग्राउंड",
+        "backgroundUpload": "इमेज अपलोड करें",
+        "backgroundRemove": "इमेज हटाएँ",
+        "backgroundInvalidFile": "कृपया एक मान्य इमेज फ़ाइल चुनें",
+        "backgroundTooLarge": "इमेज बहुत बड़ी है (अधिकतम __size__ MB)",
+        "backgroundLoadFailed": "चुनी गई इमेज लोड नहीं हो सकी",
+        "backgroundNotSaved": "बैकग्राउंड लागू हो गया, लेकिन अगली बार के लिए सहेजने हेतु यह बहुत बड़ा है",
+        "backgroundNames": {
+            "none": "कोई नहीं",
+            "classic": "क्लासिक",
+            "aurora": "ऑरोरा",
+            "mountains": "पहाड़",
+            "lounge": "लाउंज",
+            "waves": "लहरें",
+            "ocean": "समुद्र",
+            "city": "शहर",
+            "custom": "मेरी इमेज"
+        }
     },
     "chat": {
         "addEmoji": "इमोजी जोड़ें",

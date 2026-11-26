@@ -52,6 +52,7 @@ href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 - `Switch between cameras, microphones, and speakers` during a call.
 - `Chat in real time` with participants.
 - `Hide your video` feed when needed.
+- `Customize the room background` with built-in images or one uploaded from your device.
 - `Toggle your microphone` (mute/unmute).
 - `Toggle your camera` (video on/off).
 - `Share your screen` (start/stop).

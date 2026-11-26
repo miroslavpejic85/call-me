@@ -162,7 +162,25 @@
         "noMicrophonesFound": "マイクが見つかりません",
         "noSpeakersFound": "スピーカーが見つかりません",
         "pushNotifications": "プッシュ通知",
-        "testPush": "テスト"
+        "testPush": "テスト",
+        "backgroundTitle": "ルーム背景",
+        "backgroundUpload": "画像をアップロード",
+        "backgroundRemove": "画像を削除",
+        "backgroundInvalidFile": "有効な画像ファイルを選択してください",
+        "backgroundTooLarge": "画像が大きすぎます（最大 __size__ MB）",
+        "backgroundLoadFailed": "選択した画像を読み込めませんでした",
+        "backgroundNotSaved": "背景を適用しましたが、サイズが大きすぎるため次回用に保存できません",
+        "backgroundNames": {
+            "none": "なし",
+            "classic": "クラシック",
+            "aurora": "オーロラ",
+            "mountains": "山",
+            "lounge": "ラウンジ",
+            "waves": "波",
+            "ocean": "海",
+            "city": "都市",
+            "custom": "マイ画像"
+        }
     },
     "chat": {
         "addEmoji": "絵文字を追加",

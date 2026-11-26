@@ -162,7 +162,25 @@
         "noMicrophonesFound": "Aucun microphone trouvé",
         "noSpeakersFound": "Aucun haut-parleur trouvé",
         "pushNotifications": "Notifications push",
-        "testPush": "Tester"
+        "testPush": "Tester",
+        "backgroundTitle": "Arrière-plan de la salle",
+        "backgroundUpload": "Importer une image",
+        "backgroundRemove": "Supprimer l’image",
+        "backgroundInvalidFile": "Veuillez sélectionner un fichier image valide",
+        "backgroundTooLarge": "L’image est trop volumineuse (max. __size__ Mo)",
+        "backgroundLoadFailed": "Impossible de charger l’image sélectionnée",
+        "backgroundNotSaved": "Arrière-plan appliqué, mais trop volumineux pour être enregistré pour la prochaine fois",
+        "backgroundNames": {
+            "none": "Aucun",
+            "classic": "Classique",
+            "aurora": "Aurore",
+            "mountains": "Montagnes",
+            "lounge": "Salon",
+            "waves": "Vagues",
+            "ocean": "Océan",
+            "city": "Ville",
+            "custom": "Mon image"
+        }
     },
     "chat": {
         "addEmoji": "Ajouter un emoji",

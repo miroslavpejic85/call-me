@@ -162,7 +162,25 @@
         "noMicrophonesFound": "Nisu pronađeni mikrofoni",
         "noSpeakersFound": "Nisu pronađeni zvučnici",
         "pushNotifications": "Пуш обавештења",
-        "testPush": "Тест"
+        "testPush": "Тест",
+        "backgroundTitle": "Pozadina sobe",
+        "backgroundUpload": "Otpremi sliku",
+        "backgroundRemove": "Ukloni sliku",
+        "backgroundInvalidFile": "Izaberite ispravnu datoteku slike",
+        "backgroundTooLarge": "Slika je prevelika (najviše __size__ MB)",
+        "backgroundLoadFailed": "Nije moguće učitati izabranu sliku",
+        "backgroundNotSaved": "Pozadina je primenjena, ali je prevelika da bi se sačuvala za sledeći put",
+        "backgroundNames": {
+            "none": "Bez",
+            "classic": "Klasična",
+            "aurora": "Polarna svetlost",
+            "mountains": "Planine",
+            "lounge": "Salon",
+            "waves": "Talasi",
+            "ocean": "Okean",
+            "city": "Grad",
+            "custom": "Moja slika"
+        }
     },
     "chat": {
         "addEmoji": "Dodaj emoji",

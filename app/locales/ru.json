@@ -162,7 +162,25 @@
         "noMicrophonesFound": "Микрофоны не найдены",
         "noSpeakersFound": "Динамики не найдены",
         "pushNotifications": "Пуш-уведомления",
-        "testPush": "Тест"
+        "testPush": "Тест",
+        "backgroundTitle": "Фон комнаты",
+        "backgroundUpload": "Загрузить изображение",
+        "backgroundRemove": "Удалить изображение",
+        "backgroundInvalidFile": "Выберите корректный файл изображения",
+        "backgroundTooLarge": "Изображение слишком большое (макс. __size__ МБ)",
+        "backgroundLoadFailed": "Не удалось загрузить выбранное изображение",
+        "backgroundNotSaved": "Фон применён, но он слишком большой, чтобы сохранить его на следующий раз",
+        "backgroundNames": {
+            "none": "Нет",
+            "classic": "Классика",
+            "aurora": "Сияние",
+            "mountains": "Горы",
+            "lounge": "Лаунж",
+            "waves": "Волны",
+            "ocean": "Океан",
+            "city": "Город",
+            "custom": "Моё изображение"
+        }
     },
     "chat": {
         "addEmoji": "Добавить эмодзи",

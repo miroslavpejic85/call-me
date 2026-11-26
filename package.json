@@ -1,6 +1,6 @@
 {
     "name": "call-me",
-    "version": "1.6.00",
+    "version": "1.6.10",
     "description": "Your Go-To for Instant Video Calls",
     "author": "Miroslav Pejic - miroslav.pejic.85@gmail.com",
     "license": "AGPLv3",
@@ -21,8 +21,8 @@
         "generate-vapid-keys": "node -e \"const w=require('web-push');const k=w.generateVAPIDKeys();console.log('PUSH_VAPID_PUBLIC_KEY='+k.publicKey);console.log('PUSH_VAPID_PRIVATE_KEY='+k.privateKey)\""
     },
     "dependencies": {
-        "@ngrok/ngrok": "1.8.0",
-        "@sentry/node": "^11.14.0",
+        "@ngrok/ngrok": "1.8.1",
+        "@sentry/node": "^11.19.0",
         "axios": "^1.21.1",
         "colors": "^1.4.0",
         "cors": "^2.8.6",

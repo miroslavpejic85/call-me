@@ -616,6 +616,35 @@
 
                     <section class="settings-panel">
                         <h3 class="settings-title">
+                            <i class="fas fa-image"></i>
+                            <span id="roomBackgroundTitle" data-i18n="settings.backgroundTitle">Room Background</span>
+                        </h3>
+                        <div
+                            id="roomBackgroundGrid"
+                            class="room-bg-grid"
+                            role="radiogroup"
+                            aria-labelledby="roomBackgroundTitle"
+                        ></div>
+                        <input id="roomBackgroundFile" type="file" accept="image/*" hidden />
+                        <div class="settings-actions">
+                            <button id="roomBackgroundUploadBtn" class="btn btn-secondary btn-refresh-devices">
+                                <i class="fas fa-upload"></i>
+                                <span data-i18n="settings.backgroundUpload">Upload Image</span>
+                            </button>
+                            <button
+                                id="roomBackgroundRemoveBtn"
+                                class="btn btn-danger btn-clear-chat"
+                                type="button"
+                                style="display: none"
+                            >
+                                <i class="fas fa-trash"></i>
+                                <span data-i18n="settings.backgroundRemove">Remove Image</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="settings-panel">
+                        <h3 class="settings-title">
                             <i class="fas fa-globe"></i> <span data-i18n="settings.language">Language</span>
                         </h3>
 
