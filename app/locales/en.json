@@ -175,6 +175,7 @@
         "backgroundLoadFailed": "Could not load the selected image",
         "backgroundNotSaved": "Background applied, but it is too large to be saved for next time",
         "backgroundNames": {
+            "default": "Default",
             "none": "None",
             "classic": "Classic",
             "aurora": "Aurora",

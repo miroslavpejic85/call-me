@@ -171,6 +171,7 @@
         "backgroundLoadFailed": "تعذر تحميل الصورة المحددة",
         "backgroundNotSaved": "تم تطبيق الخلفية، لكنها كبيرة جدًا لحفظها للمرة القادمة",
         "backgroundNames": {
+            "default": "افتراضي",
             "none": "بلا",
             "classic": "كلاسيكي",
             "aurora": "الشفق",

@@ -171,6 +171,7 @@
         "backgroundLoadFailed": "選択した画像を読み込めませんでした",
         "backgroundNotSaved": "背景を適用しましたが、サイズが大きすぎるため次回用に保存できません",
         "backgroundNames": {
+            "default": "デフォルト",
             "none": "なし",
             "classic": "クラシック",
             "aurora": "オーロラ",

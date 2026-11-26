@@ -171,6 +171,7 @@
         "backgroundLoadFailed": "Impossible de charger l’image sélectionnée",
         "backgroundNotSaved": "Arrière-plan appliqué, mais trop volumineux pour être enregistré pour la prochaine fois",
         "backgroundNames": {
+            "default": "Par défaut",
             "none": "Aucun",
             "classic": "Classique",
             "aurora": "Aurore",

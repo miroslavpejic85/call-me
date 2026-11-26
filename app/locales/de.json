@@ -171,6 +171,7 @@
         "backgroundLoadFailed": "Das ausgewählte Bild konnte nicht geladen werden",
         "backgroundNotSaved": "Hintergrund angewendet, aber zu groß, um ihn für das nächste Mal zu speichern",
         "backgroundNames": {
+            "default": "Standard",
             "none": "Keiner",
             "classic": "Klassisch",
             "aurora": "Polarlicht",

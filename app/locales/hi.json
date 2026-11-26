@@ -171,6 +171,7 @@
         "backgroundLoadFailed": "चुनी गई इमेज लोड नहीं हो सकी",
         "backgroundNotSaved": "बैकग्राउंड लागू हो गया, लेकिन अगली बार के लिए सहेजने हेतु यह बहुत बड़ा है",
         "backgroundNames": {
+            "default": "डिफ़ॉल्ट",
             "none": "कोई नहीं",
             "classic": "क्लासिक",
             "aurora": "ऑरोरा",

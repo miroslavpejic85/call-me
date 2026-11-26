@@ -27,6 +27,11 @@ window.myAppConfig = {
     //     url: '/',
     // },
 
+    // Optional default room background, used until the user picks their own in Settings.
+    // Use a built-in id (none, classic, aurora, mountains, lounge, waves, ocean, city)
+    // or an image URL, e.g. '/my-background.jpg' or 'https://example.com/bg.jpg'.
+    // background: 'aurora',
+
     // Optional per-room visual overrides (branding only, NOT security).
     // Keys are room names (as used in ?room=Name). Any omitted field falls
     // back to the global default above. Rooms without an entry are unchanged.
@@ -36,6 +41,7 @@ window.myAppConfig = {
     //         name: 'Support',
     //         subtitle: 'We are here to help',
     //         themeColor: '#0a7d3c',
+    //         background: 'lounge',
     //         showGithub: false,
     //         roomFull: {
     //             title: 'All support agents are busy',
@@ -47,6 +53,7 @@ window.myAppConfig = {
     //     Sales: {
     //         name: 'Sales',
     //         themeColor: '#b3005e',
+    //         background: 'city',
     //     },
     // },
     //...

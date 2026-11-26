@@ -171,6 +171,7 @@
         "backgroundLoadFailed": "Nije moguće učitati izabranu sliku",
         "backgroundNotSaved": "Pozadina je primenjena, ali je prevelika da bi se sačuvala za sledeći put",
         "backgroundNames": {
+            "default": "Podrazumevano",
             "none": "Bez",
             "classic": "Klasična",
             "aurora": "Polarna svetlost",

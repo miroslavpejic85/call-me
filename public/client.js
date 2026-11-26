@@ -211,7 +211,9 @@ const ROOM_BG_PRESETS = [
     })),
 ];
 let roomBackgroundCustomUrl = null;
-let currentRoomBackground = 'none';
+let roomBackgroundChoice = null; // User's explicit pick; null follows the config default
+let roomBackgroundDefault = null; // { url, thumb } from config `background` (global or per-room)
+let roomBackgroundReady = false;
 
 // On html page loaded...
 document.addEventListener('DOMContentLoaded', async function () {
@@ -342,6 +344,7 @@ function applyBranding(room) {
     }
 
     if (githubDiv) githubDiv.style.display = (cfg.showGithub ?? true) ? '' : 'none';
+    setRoomBackgroundDefault(cfg.background);
     if (aboutDiv && aboutLink) {
         const showAbout = Boolean(cfg.about?.enable && cfg.about.url);
         aboutDiv.style.display = showAbout ? 'flex' : 'none';
@@ -551,8 +554,10 @@ function handleLocalStorage() {
 // Restore the saved room background and wire up the settings picker
 function initRoomBackground() {
     roomBackgroundCustomUrl = readRoomBackgroundStorage(ROOM_BG_CUSTOM_STORAGE_KEY);
-    currentRoomBackground = applyRoomBackground(readRoomBackgroundStorage(ROOM_BG_STORAGE_KEY) || 'none');
+    roomBackgroundChoice = readRoomBackgroundStorage(ROOM_BG_STORAGE_KEY);
+    roomBackgroundReady = true;
     renderRoomBackgroundGrid();
+    applyRoomBackground();
 
     roomBackgroundGrid.addEventListener('keydown', handleRoomBackgroundKeydown);
     roomBackgroundUploadBtn.addEventListener('click', () => roomBackgroundFile.click());
@@ -579,35 +584,65 @@ function writeRoomBackgroundStorage(key, value) {
     }
 }
 
+// Config `background` accepts a preset id ('aurora', 'none', ...) or an image URL
+function resolveConfigRoomBackground(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    const source = value.trim();
+    const preset = ROOM_BG_PRESETS.find((p) => p.id === source);
+    if (preset) return preset.url ? { url: preset.url, thumb: preset.thumb } : null;
+    return { url: source, thumb: source };
+}
+
+// Called from applyBranding() whenever the effective room changes
+function setRoomBackgroundDefault(value) {
+    roomBackgroundDefault = resolveConfigRoomBackground(value);
+    if (!roomBackgroundReady) return;
+    renderRoomBackgroundGrid();
+    applyRoomBackground();
+}
+
 function getRoomBackgroundUrl(id) {
+    if (id === 'default') return roomBackgroundDefault ? roomBackgroundDefault.url : null;
     if (id === 'custom') return roomBackgroundCustomUrl;
     const preset = ROOM_BG_PRESETS.find((p) => p.id === id);
     return preset ? preset.url || null : null;
 }
 
-// Apply a background by id; unknown/unavailable ids fall back to 'none'. Returns the applied id.
-function applyRoomBackground(id) {
+// User's pick wins; an unknown/unavailable pick falls back to the config default, then 'none'
+function getActiveRoomBackgroundId() {
+    const choice = roomBackgroundChoice;
+    if (choice === 'none' || (choice && getRoomBackgroundUrl(choice))) return choice;
+    return roomBackgroundDefault ? 'default' : 'none';
+}
+
+function toCssUrl(url) {
+    return `url("${String(url).replace(/["\\\n\r]/g, encodeURIComponent)}")`;
+}
+
+function applyRoomBackground() {
+    const id = getActiveRoomBackgroundId();
     const url = getRoomBackgroundUrl(id);
     const rootStyle = document.documentElement.style;
-    if (url) rootStyle.setProperty('--room-bg-image', `url("${url}")`);
+    if (url) rootStyle.setProperty('--room-bg-image', toCssUrl(url));
     else rootStyle.removeProperty('--room-bg-image');
     document.body.classList.toggle('has-room-bg', !!url);
-    const applied = url ? id : 'none';
-    updateRoomBackgroundSelection(applied);
-    return applied;
+    updateRoomBackgroundSelection(id);
 }
 
 function selectRoomBackground(id) {
-    currentRoomBackground = applyRoomBackground(id);
-    writeRoomBackgroundStorage(ROOM_BG_STORAGE_KEY, currentRoomBackground);
+    roomBackgroundChoice = id === 'default' ? null : id;
+    writeRoomBackgroundStorage(ROOM_BG_STORAGE_KEY, roomBackgroundChoice);
+    applyRoomBackground();
 }
 
 function renderRoomBackgroundGrid() {
-    const items = roomBackgroundCustomUrl
-        ? [...ROOM_BG_PRESETS, { id: 'custom', thumb: roomBackgroundCustomUrl }]
-        : ROOM_BG_PRESETS;
+    const items = [
+        ...(roomBackgroundDefault ? [{ id: 'default', thumb: roomBackgroundDefault.thumb }] : []),
+        ...ROOM_BG_PRESETS,
+        ...(roomBackgroundCustomUrl ? [{ id: 'custom', thumb: roomBackgroundCustomUrl }] : []),
+    ];
     roomBackgroundGrid.replaceChildren(...items.map(createRoomBackgroundTile));
-    updateRoomBackgroundSelection(currentRoomBackground);
+    updateRoomBackgroundSelection(getActiveRoomBackgroundId());
     elemDisplay(roomBackgroundRemoveBtn, !!roomBackgroundCustomUrl, 'flex');
 }
 
@@ -622,7 +657,7 @@ function createRoomBackgroundTile({ id, thumb }) {
     preview.className = 'room-bg-preview';
     preview.setAttribute('aria-hidden', 'true');
     if (thumb) {
-        preview.style.backgroundImage = `url("${thumb}")`;
+        preview.style.backgroundImage = toCssUrl(thumb);
     } else {
         const icon = document.createElement('i');
         icon.className = 'fas fa-ban';
@@ -704,7 +739,7 @@ async function handleRoomBackgroundFile(e) {
 function handleRoomBackgroundRemove() {
     roomBackgroundCustomUrl = null;
     writeRoomBackgroundStorage(ROOM_BG_CUSTOM_STORAGE_KEY, null);
-    if (currentRoomBackground === 'custom') selectRoomBackground('none');
+    if (roomBackgroundChoice === 'custom') selectRoomBackground('default');
     renderRoomBackgroundGrid();
 }
 

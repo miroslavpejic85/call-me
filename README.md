@@ -184,7 +184,9 @@ You can explore a `widget` example that demonstrates this functionality [here](.
 
 #### Per-room branding (optional)
 
-Give each room its own name, subtitle, theme color, or GitHub visibility. Uncomment and edit the `rooms` map in your `public/config.js` (created from [`public/config.template.js`](./public/config.template.js)). Rooms without an entry keep the default look. Visual only — not a security feature.
+Give each room its own name, subtitle, theme color, default background, or GitHub visibility. Uncomment and edit the `rooms` map in your `public/config.js` (created from [`public/config.template.js`](./public/config.template.js)). Rooms without an entry keep the default look. Visual only — not a security feature.
+
+The `background` key (global or per room) sets the default room background: use a built-in id (`none`, `classic`, `aurora`, `mountains`, `lounge`, `waves`, `ocean`, `city`) or an image URL. Users can still pick their own in Settings.
 
 #### MiroTalk app switcher (optional)
 

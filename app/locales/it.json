@@ -171,6 +171,7 @@
         "backgroundLoadFailed": "Impossibile caricare l’immagine selezionata",
         "backgroundNotSaved": "Sfondo applicato, ma è troppo grande per essere salvato per la prossima volta",
         "backgroundNames": {
+            "default": "Predefinito",
             "none": "Nessuno",
             "classic": "Classico",
             "aurora": "Aurora",

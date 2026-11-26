@@ -171,6 +171,7 @@
         "backgroundLoadFailed": "无法加载所选图片",
         "backgroundNotSaved": "背景已应用，但图片过大，无法保存以供下次使用",
         "backgroundNames": {
+            "default": "默认",
             "none": "无",
             "classic": "经典",
             "aurora": "极光",
