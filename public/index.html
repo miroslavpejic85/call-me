@@ -58,11 +58,15 @@
 
         <!-- Link to Toastify CSS file -->
         <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
+
+        <!-- Snow effect (December/January, sign-in page only) -->
+        <link rel="stylesheet" href="./snow.css" />
     </head>
 
     <body>
         <!-- Sign-in Page -->
         <main id="signInPage" class="home-shell">
+            <div id="snow-container" aria-hidden="true"></div>
             <section class="home-intro" aria-labelledby="appName">
                 <a id="homeBrandLink" class="home-brand" href="/" aria-label="Call-me home">
                     <span class="home-brand-mark"><i class="fas fa-video"></i></span>
@@ -740,6 +744,7 @@
         <script src="i18n.js"></script>
         <script src="appSwitcher.js"></script>
         <script src="client.js"></script>
+        <script src="snow.js"></script>
 
         <!-- Include UaParser -->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/UAParser.js/1.0.37/ua-parser.min.js"></script>
