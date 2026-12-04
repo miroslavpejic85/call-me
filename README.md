@@ -198,6 +198,9 @@ Set `appSwitcher.show: true` in your `public/config.js` to add a MiroTalk apps m
 
 ## Self-Hosting
 
+> [!TIP]
+> **Recommended for production: [Netcup Root Server](https://www.netcup.com/en/?ref=309627)**. Dedicated CPU cores, plenty of RAM, and fast storage at the best price-to-performance. It's our top pick for running MiroTalk in production.
+
 <details>
 <summary><strong>Ubuntu requirements and install scripts</strong></summary>
 
