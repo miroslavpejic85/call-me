@@ -1,8 +1,8 @@
 <h1 align="center">MiroTalk CME - Open Source Self-Hosted WebRTC Click-to-Call for Websites</h1>
 
-<h3 align="center">
-Add video calling to your website with a self-hosted WebRTC Call-Me widget for instant customer communication.
-</h3>
+<p align="center">
+<strong>Add video calling to your website with a self-hosted WebRTC Call-Me widget for instant customer communication.</strong>
+</p>
 
 <br/>
 
@@ -177,8 +177,7 @@ Let `user2` join the **same** room and `call` the `user1`
 - [http://localhost:8000/join?user=user2&call=user1&room=Support](http://localhost:8000/join?user=user2&call=user1&room=Support) (dev)
 - [https://cme.mirotalk.com/join?user=user2&call=user1&room=Support](https://cme.mirotalk.com/join?user=user2&call=user1&room=Support) (prod)
 
-> [!NOTE]
-> The `call` target must be in the same `room` as the caller. If `room` is omitted, users join the default `Public` room.
+> **Note:** The `call` target must be in the same `room` as the caller. If `room` is omitted, users join the default `Public` room.
 
 You can explore a `widget` example that demonstrates this functionality [here](./integration/widget.html).
 
