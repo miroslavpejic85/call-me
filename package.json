@@ -22,7 +22,7 @@
     },
     "dependencies": {
         "@ngrok/ngrok": "1.8.1",
-        "@sentry/node": "^11.23.0",
+        "@sentry/node": "^11.24.0",
         "axios": "^1.22.0",
         "colors": "^1.4.0",
         "cors": "^2.8.6",
@@ -31,7 +31,7 @@
         "express-rate-limit": "^8.7.5",
         "helmet": "^8.3.0",
         "httpolyglot": "0.1.2",
-        "js-yaml": "5.5.0",
+        "js-yaml": "5.5.1",
         "socket.io": "^4.8.4",
         "swagger-ui-express": "5.0.1",
         "web-push": "^4.0.0"
