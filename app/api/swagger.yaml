@@ -272,7 +272,7 @@ definitions:
         properties:
             version:
                 type: string
-                example: '1.6.13'
+                example: '1.6.14'
             startedAt:
                 type: integer
                 format: int64
