@@ -354,6 +354,26 @@ button {
     color: #fff;
     background: var(--primary-color);
     box-shadow: 0 8px 24px rgba(59, 130, 246, 0.28);
+    position: relative;
+}
+
+/* Seasonal hat on top of the brand mark; percentages scale with the mark */
+.santa-hat {
+    --santa-hat-x: 8%;
+    --santa-hat-y: -48%;
+    --santa-hat-rotate: 6deg;
+    position: absolute;
+    top: var(--santa-hat-y);
+    left: var(--santa-hat-x);
+    width: 94%;
+    height: 82%;
+    transform: rotate(var(--santa-hat-rotate));
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+    pointer-events: none;
+}
+
+.santa-hat[hidden] {
+    display: none;
 }
 
 .home-intro-content {
