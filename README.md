@@ -34,7 +34,7 @@ href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 
 <p align="center">
     <a href="https://cme.mirotalk.com">
-        <img src="assets/doc/callme.png" alt="MiroTalk CME - Click to Call">
+        <img src="assets/doc/cme.png" alt="MiroTalk CME - Click to Call">
     </a>
 </p>
 
