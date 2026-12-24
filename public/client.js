@@ -911,6 +911,11 @@ function handleMessage(data) {
             offerAccept(data);
             break;
         case 'offerCreate':
+            // Only the user I am calling can accept my call: never send my tracks to anyone else
+            if (!pendingUser || data.to !== pendingUser) {
+                console.warn('Ignored offerCreate that does not match an outgoing call');
+                break;
+            }
             // Apply caller's media status when receiving offerCreate
             if (data.callerMediaStatus) {
                 applyCallerMediaStatus(data.callerMediaStatus);
@@ -2338,6 +2343,7 @@ function initializeConnection() {
 async function offerCreate() {
     // Always initialize a fresh connection for new calls
     console.log('Creating new offer - initializing fresh connection');
+    const recipient = pendingUser;
     initializeConnection();
 
     // Create data channel for file transfer on the offerer side
@@ -2347,8 +2353,11 @@ async function offerCreate() {
     try {
         const offer = await thisConnection.createOffer();
         await thisConnection.setLocalDescription(offer);
+        // The call may have been cancelled while the offer was being prepared
+        if (pendingUser !== recipient) return;
         sendMsg({
             type: 'offer',
+            name: recipient,
             offer,
         });
         console.log('Offer created and sent successfully');

@@ -108,8 +108,9 @@ const socketConnectionsPerIp = new Map();
 const callSessions = new Map();
 
 // Tracks call invitations relayed by the server, allowing the caller to cancel a ring before
-// signaling starts without permitting unrelated room members to send disruptive 'leave' messages
-// (key: callKey(room, caller, callee)).
+// signaling starts without permitting unrelated room members to send disruptive 'leave' messages.
+// The key is directional so that only the invited callee can accept, never the caller itself
+// (key: invitationKey(room, caller, callee)).
 const pendingCallInvitations = new Set();
 
 // One-time consent granted by a callee to a specific caller after the callee accepted an
@@ -818,6 +819,12 @@ function handleConnection(socket) {
 
         const { type } = data;
 
+        // Until sign-in the socket has no room or username to route or attribute messages with.
+        if (!socket.username && type !== 'signIn' && type !== 'pong') {
+            log.debug('Dropped message from a socket that is not signed in', { id: socket.id, type });
+            return;
+        }
+
         log.debug('Received message', type);
 
         switch (type) {
@@ -1026,9 +1033,18 @@ function handleConnection(socket) {
     function handleOffer(data) {
         log.debug('handleOffer', data);
 
-        const { from, to, name, type } = data;
+        const { from, to, type } = data;
         const room = socket.room;
         const toName = type === 'offerAccept' ? to : from;
+
+        if (!isValidUsername(toName)) {
+            log.warn('Rejected call message with an invalid recipient', { type, from: socket.username });
+            if (type === 'offerAccept') {
+                sendMsgTo(socket, { type: 'notfound', username: toName });
+            }
+            return;
+        }
+
         const recipientSocket = users.get(roomKey(room, toName));
 
         log.debug(`Handling offer for ${toName}`, { room });
@@ -1037,8 +1053,10 @@ function handleConnection(socket) {
             case 'offerAccept':
             case 'offerCreate':
                 if (recipientSocket) {
-                    const invitationKey = callKey(room, socket.username, toName);
-                    if (type === 'offerCreate' && !pendingCallInvitations.has(invitationKey)) {
+                    if (
+                        type === 'offerCreate' &&
+                        !pendingCallInvitations.has(invitationKey(room, toName, socket.username))
+                    ) {
                         log.warn('Rejected offerCreate without a pending invitation', {
                             from: socket.username,
                             to: toName,
@@ -1047,12 +1065,17 @@ function handleConnection(socket) {
                     }
                     // Include caller's media status when sending offer
                     const callerMediaStatus = userMediaStatus.get(roomKey(room, socket.username));
+                    // Identities come from the server: 'from' is the caller and 'to' the callee.
+                    const isInvitation = type === 'offerAccept';
                     const offerData = {
                         ...data,
+                        from: isInvitation ? socket.username : toName,
+                        to: isInvitation ? toName : socket.username,
+                        name: socket.username,
                         callerMediaStatus: callerMediaStatus,
                     };
-                    if (type === 'offerAccept') {
-                        pendingCallInvitations.add(invitationKey);
+                    if (isInvitation) {
+                        pendingCallInvitations.add(invitationKey(room, socket.username, toName));
                     } else {
                         // This socket (the callee) just accepted the incoming call: grant
                         // the original caller (toName) one-time consent to send a real
@@ -1085,17 +1108,29 @@ function handleConnection(socket) {
                 }
                 break;
             case 'offerDecline':
-                log.warn(`User ${name} declined your call`);
-                pendingCallInvitations.delete(callKey(room, socket.username, toName));
+                if (!pendingCallInvitations.delete(invitationKey(room, toName, socket.username))) {
+                    log.warn('Rejected offerDecline without a pending invitation', {
+                        from: socket.username,
+                        to: toName,
+                    });
+                    break;
+                }
+                log.warn(`User ${socket.username} declined your call`);
                 if (recipientSocket) {
-                    sendMsgTo(recipientSocket, { type: 'offerDecline', from: name });
+                    sendMsgTo(recipientSocket, { type: 'offerDecline', from: socket.username });
                 }
                 break;
             case 'offerBusy':
-                log.warn(`User ${name} busy in another call`);
-                pendingCallInvitations.delete(callKey(room, socket.username, toName));
+                if (!pendingCallInvitations.delete(invitationKey(room, toName, socket.username))) {
+                    log.warn('Rejected offerBusy without a pending invitation', {
+                        from: socket.username,
+                        to: toName,
+                    });
+                    break;
+                }
+                log.warn(`User ${socket.username} busy in another call`);
                 if (recipientSocket) {
-                    sendMsgTo(recipientSocket, { type: 'offerBusy', from: name });
+                    sendMsgTo(recipientSocket, { type: 'offerBusy', from: socket.username });
                 }
                 break;
             default:
@@ -1146,6 +1181,14 @@ function handleConnection(socket) {
     // Function to handle signaling messages (offer, answer, candidate, leave)
     function handleSignalingMessage(data) {
         const { type, name } = data;
+
+        // A missing name would otherwise be turned into the text "undefined" by the map keys.
+        // Clients legitimately send nameless media updates while not in a call.
+        if (!isValidUsername(name)) {
+            log.debug('Dropped signaling message without a valid recipient', { type, from: socket.username });
+            return;
+        }
+
         const recipientSocket = users.get(roomKey(socket.room, name));
 
         switch (type) {
@@ -1153,7 +1196,8 @@ function handleConnection(socket) {
                 const pairKey = callKey(socket.room, socket.username, name);
                 const isActivePair = activeSignalingPairs.has(pairKey);
                 const canCancelInvitation =
-                    pendingCallInvitations.has(pairKey) && !hasActiveSignalingPairFor(socket.room, name);
+                    hasInvitationBetween(socket.room, socket.username, name) &&
+                    !hasActiveSignalingPairFor(socket.room, name);
                 if (!isActivePair && !canCancelInvitation) {
                     log.warn('Rejected unauthorized leave', { from: socket.username, to: name });
                     break;
@@ -1162,7 +1206,7 @@ function handleConnection(socket) {
                     log.debug('Leave room', socket.username);
                     sendMsgTo(recipientSocket, { type: 'leave', name: socket.username });
                 }
-                pendingCallInvitations.delete(pairKey);
+                deleteInvitationsBetween(socket.room, socket.username, name);
                 pendingOfferConsent.delete(roomKey(socket.room, socket.username));
                 activeSignalingPairs.delete(pairKey);
                 // A call has ended: report it (with duration) if it was tracked.
@@ -1182,7 +1226,7 @@ function handleConnection(socket) {
                     break;
                 }
                 pendingOfferConsent.delete(consentKey);
-                pendingCallInvitations.delete(callKey(socket.room, socket.username, name));
+                deleteInvitationsBetween(socket.room, socket.username, name);
                 if (recipientSocket !== undefined) {
                     // Authorize this specific pair to exchange the rest of the handshake
                     // (answer/candidate) until the call ends.
@@ -1302,9 +1346,15 @@ function hasValidMessageFields(data) {
 // NOTE: the hyphen is intentionally placed at the end of the character class so it is
 // treated literally. Writing it as ".-@" would form a range (0x2E–0x40) that would wrongly
 // allow characters such as < > : ; / = ? and open an HTML-injection vector.
+// 'undefined' and 'null' are reserved: they are what a missing value becomes in a string key.
 function isValidUsername(username) {
     const usernamePattern = /^[a-zA-Z0-9_.@-]{3,36}$/;
-    return typeof username === 'string' && usernamePattern.test(username);
+    return (
+        typeof username === 'string' &&
+        usernamePattern.test(username) &&
+        username !== 'undefined' &&
+        username !== 'null'
+    );
 }
 
 // Send push notification to an offline user
@@ -1391,6 +1441,22 @@ function ioRoom(room) {
 function callKey(room, a, b) {
     const [x, y] = [a, b].sort();
     return `${room}\u001f${x}\u001f${y}`;
+}
+
+// Directional key used for pendingCallInvitations: records who called whom
+function invitationKey(room, caller, callee) {
+    return `${room}\u001f${caller}\u001f${callee}`;
+}
+
+function hasInvitationBetween(room, a, b) {
+    return (
+        pendingCallInvitations.has(invitationKey(room, a, b)) || pendingCallInvitations.has(invitationKey(room, b, a))
+    );
+}
+
+function deleteInvitationsBetween(room, a, b) {
+    pendingCallInvitations.delete(invitationKey(room, a, b));
+    pendingCallInvitations.delete(invitationKey(room, b, a));
 }
 
 // Deliver a webhook to the configured endpoint. Fire-and-forget: delivery never
