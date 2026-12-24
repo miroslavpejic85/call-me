@@ -1231,7 +1231,7 @@ function handleConnection(socket) {
                     // Authorize this specific pair to exchange the rest of the handshake
                     // (answer/candidate) until the call ends.
                     activeSignalingPairs.set(callKey(socket.room, socket.username, name), true);
-                    sendMsgTo(recipientSocket, { ...data, name: socket.username });
+                    sendMsgTo(recipientSocket, withMediaStatus({ ...data, name: socket.username }));
                 }
                 break;
             }
@@ -1250,10 +1250,16 @@ function handleConnection(socket) {
                         // The answer flows callee -> caller, so `name` is the caller.
                         startCall(socket.room, name, socket.username);
                     }
-                    sendMsgTo(recipientSocket, { ...data, name: socket.username });
+                    const message = { ...data, name: socket.username };
+                    sendMsgTo(recipientSocket, type === 'answer' ? withMediaStatus(message) : message);
                 }
                 break;
         }
+    }
+
+    // Attach the sender's current media status, which may have changed since the call invitation
+    function withMediaStatus(message) {
+        return { ...message, callerMediaStatus: userMediaStatus.get(roomKey(socket.room, socket.username)) };
     }
 
     // Function to handle chat messages

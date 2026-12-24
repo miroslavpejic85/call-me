@@ -36,6 +36,25 @@ test('call consent', async (t) => {
         await alice.waitFor('leave');
     });
 
+    await t.test('offer and answer carry the media status changed while ringing', async () => {
+        const alice = await signIn(port, 'alice', 'media-status');
+        const bob = await signIn(port, 'bob', 'media-status');
+
+        alice.send({ type: 'offerAccept', from: 'alice', to: 'bob' });
+        const invitation = await bob.waitFor('offerAccept');
+        assert.equal(invitation.callerMediaStatus.video, true);
+        alice.send({ type: 'mediaStatus', video: false, audio: true, screenSharing: false });
+        bob.send({ ...invitation, type: 'offerCreate' });
+        await alice.waitFor('offerCreate');
+
+        alice.send({ type: 'offer', name: 'bob', offer: OFFER });
+        assert.equal((await bob.waitFor('offer')).callerMediaStatus.video, false);
+
+        bob.send({ type: 'mediaStatus', video: true, audio: false, screenSharing: false });
+        bob.send({ type: 'answer', name: 'alice', answer: {} });
+        assert.equal((await alice.waitFor('answer')).callerMediaStatus.audio, false);
+    });
+
     await t.test('a caller cannot accept its own invitation', async () => {
         const mallory = await signIn(port, 'mallory', 'self-accept');
         const bob = await signIn(port, 'bob', 'self-accept');

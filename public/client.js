@@ -97,6 +97,7 @@ const remoteVideoDisabled = document.getElementById('remoteVideoDisabled');
 const localUsername = document.getElementById('localUsername');
 const remoteUsername = document.getElementById('remoteUsername');
 const remoteVideo = document.getElementById('remoteVideo');
+const remoteAudio = document.getElementById('remoteAudio');
 const directCallInput = document.getElementById('directCallInput');
 const directCallBtn = document.getElementById('directCallBtn');
 
@@ -1505,6 +1506,11 @@ function handleCallBtnClick() {
     handleUserClickToCall(selectedUser);
 }
 
+// The stream holding the camera and microphone, also while `stream` is the screen share
+function getDeviceStream() {
+    return isScreenSharing ? originalStream : stream;
+}
+
 // Find the video sender reliably — works even when sender.track is null (camera off)
 function findVideoSender() {
     if (!thisConnection) return null;
@@ -1590,6 +1596,7 @@ async function handleVideoClick() {
             const oldVideoTrack = stream.getVideoTracks()[0];
             if (oldVideoTrack) {
                 stream.removeTrack(oldVideoTrack);
+                oldVideoTrack.stop();
             }
             stream.addTrack(newVideoTrack);
             localVideo.srcObject = stream;
@@ -1618,7 +1625,8 @@ async function handleVideoClick() {
 
 // Toggle audio stream
 function handleAudioClick() {
-    const audioTrack = stream.getAudioTracks()[0];
+    // While sharing, `stream` may also carry the audio of the shared tab or screen
+    const audioTrack = getDeviceStream().getAudioTracks()[0];
     if (!audioTrack) return;
     audioTrack.enabled = !audioTrack.enabled;
     audioBtn.classList.toggle('btn-danger');
@@ -1734,6 +1742,7 @@ async function startScreenSharing() {
 
         // Send screen sharing status to server
         sendMediaStatusToServer();
+        sendMsg({ type: 'remoteVideo', enabled: !wasCameraOffBeforeScreenShare });
 
         // Listen for screen share end (user clicks browser's stop sharing)
         screenStream.getVideoTracks()[0].onended = () => {
@@ -1762,15 +1771,15 @@ async function stopScreenSharing() {
             return;
         }
 
-        // Use stored flag for camera state (video button now reflects screen share, not camera)
-        const wasCameraOff = wasCameraOffBeforeScreenShare;
+        // The video button reflects the screen share here: hiding the share also turns video off,
+        // so stopping it must not bring the camera back unexpectedly
+        const wasCameraOff = wasCameraOffBeforeScreenShare || videoBtn.classList.contains('btn-danger');
 
-        // Stop screen share tracks
+        // Stop screen share tracks (video and captured audio), keeping the microphone
         if (stream) {
+            const deviceTracks = originalStream.getTracks();
             stream.getTracks().forEach((track) => {
-                if (track.kind === 'video' || (track.kind === 'audio' && track.label.includes('monitor'))) {
-                    track.stop();
-                }
+                if (!deviceTracks.includes(track)) track.stop();
             });
         }
 
@@ -1782,9 +1791,12 @@ async function stopScreenSharing() {
         const cameraOff = wasCameraOff || !cameraVideoTrack;
 
         if (cameraOff) {
-            // Camera was off before screen share — keep it off (track is already stopped)
-            // Don't try to set .enabled on a stopped track
-            console.log('Camera was off before screen share, keeping it off');
+            // Keep the camera off and release the hardware if it was still running
+            if (cameraVideoTrack) {
+                cameraVideoTrack.stop();
+                cameraVideoTrack.enabled = false;
+            }
+            console.log('Camera or screen share video was off, keeping the camera off');
         } else {
             // Camera was on — ensure track is enabled
             if (cameraVideoTrack && cameraVideoTrack.readyState === 'live') {
@@ -1808,13 +1820,10 @@ async function stopScreenSharing() {
         if (thisConnection) {
             const videoSender = findVideoSender();
             if (videoSender) {
-                if (cameraOff) {
-                    // Camera was off — send null to peer
-                    await videoSender.replaceTrack(null);
-                } else if (cameraVideoTrack && cameraVideoTrack.readyState === 'live') {
-                    // Camera was on — send camera track to peer
-                    await videoSender.replaceTrack(cameraVideoTrack);
-                }
+                // Not awaited: it may never settle if the peer hangs up meanwhile, leaving the share stuck
+                videoSender.replaceTrack(cameraOff ? null : cameraVideoTrack).catch((error) => {
+                    console.warn('Failed to restore camera track on peer:', error);
+                });
             }
         }
 
@@ -1827,6 +1836,7 @@ async function stopScreenSharing() {
 
         // Send screen sharing status to server
         sendMediaStatusToServer();
+        sendMsg({ type: 'remoteVideo', enabled: !cameraOff });
 
         // Reset original stream reference
         originalStream = null;
@@ -1973,6 +1983,7 @@ function checkVideoAudioStatus() {
     if (videoBtn.classList.contains('btn-danger')) {
         const videoTrack = stream.getVideoTracks()[0];
         if (videoTrack && videoTrack.readyState === 'live') {
+            videoTrack.stop();
             videoTrack.enabled = false;
         }
         // Show camera off overlay for local video
@@ -2304,7 +2315,14 @@ function initializeConnection({ isAnswerer = false } = {}) {
             remoteStream.addTrack(e.track);
         }
 
+        // Browsers don't start a video element until its first video frame, which would silence
+        // the peer while their camera is off: play the audio in its own element.
+        if (e.track.kind === 'audio') {
+            remoteAudio.srcObject = new MediaStream(remoteStream.getAudioTracks());
+        }
+
         remoteVideo.srcObject = remoteStream;
+        remoteVideo.muted = true;
         remoteVideo.playsInline = true;
         remoteVideo.autoplay = true;
         remoteVideo.controls = false;
@@ -2344,12 +2362,19 @@ function initializeConnection({ isAnswerer = false } = {}) {
 // Transceivers created by the remote offer for kinds without a local track are recvonly:
 // answer them as sendrecv so the camera/mic can be enabled later with replaceTrack().
 async function enableAnswererSending() {
-    for (const transceiver of thisConnection.getTransceivers()) {
-        if (transceiver.direction !== 'recvonly') continue;
+    const transceivers = thisConnection.getTransceivers();
+    const sendingKinds = new Set(
+        transceivers.filter((t) => t.direction === 'sendrecv').map((t) => t.receiver.track.kind)
+    );
+
+    for (const transceiver of transceivers) {
+        const kind = transceiver.receiver.track.kind;
+        // One sender per kind: the caller may offer extra audio captured from a shared screen
+        if (transceiver.direction !== 'recvonly' || sendingKinds.has(kind)) continue;
+        sendingKinds.add(kind);
         transceiver.direction = 'sendrecv';
 
         // The device may have been enabled while the offer was being applied
-        const kind = transceiver.receiver.track.kind;
         const liveTrack = stream.getTracks().find((track) => track.kind === kind && track.readyState === 'live');
         if (liveTrack) await transceiver.sender.replaceTrack(liveTrack);
     }
@@ -2519,6 +2544,9 @@ async function handleOffer(data) {
     pendingUser = null;
     updateUsernameDisplay();
 
+    // The caller may have changed camera, mic or screen share while ringing
+    applyCallerMediaStatus(data.callerMediaStatus);
+
     // Initialize fresh connection for incoming call
     initializeConnection({ isAnswerer: true });
 
@@ -2540,6 +2568,7 @@ async function handleOffer(data) {
 // Handle incoming answer
 async function handleAnswer(data) {
     const { answer } = data;
+    applyCallerMediaStatus(data.callerMediaStatus);
     try {
         await thisConnection.setRemoteDescription(new RTCSessionDescription(answer));
         hideCallingOverlay();
@@ -2637,7 +2666,7 @@ function showCameraOffOverlay(type, show) {
     }
 
     if (show) {
-        const username = type === 'local' ? userName : connectedUser;
+        const username = type === 'local' ? userName : connectedUser || pendingUser;
         overlay.innerHTML = `
             <img src="./assets/camOff.png" alt="${t('room.videoOff')}" />
             <span class="username">${username || (type === 'local' ? t('room.localUsername') : t('room.remoteUsername'))}</span>
@@ -2688,6 +2717,7 @@ function stopMediaStream(videoElement) {
         videoElement.srcObject.getTracks().forEach((track) => track.stop());
         videoElement.srcObject = null;
     }
+    if (videoElement === remoteVideo) remoteAudio.srcObject = null;
 }
 
 // Helper function to disconnect and clean up the connection
@@ -2841,7 +2871,7 @@ function sendMediaStatusToServer() {
     if (!stream) return;
 
     const videoTrack = stream.getVideoTracks()[0];
-    const audioTrack = stream.getAudioTracks()[0];
+    const audioTrack = getDeviceStream().getAudioTracks()[0];
 
     const mediaStatus = {
         type: 'mediaStatus',
@@ -4406,12 +4436,15 @@ async function enumerateDevices() {
 }
 
 function populateDeviceSelects() {
+    const deviceStream = getDeviceStream();
+
     // Populate video select
     if (videoSelect) {
         videoSelect.innerHTML = '';
         // Check if we actually have camera access by checking the stream
         // A stopped track (readyState === 'ended') still counts — the device was available
-        const hasCamera = stream && stream.getVideoTracks().length > 0 && availableDevices.videoInputs.length > 0;
+        const hasCamera =
+            deviceStream && deviceStream.getVideoTracks().length > 0 && availableDevices.videoInputs.length > 0;
 
         if (!hasCamera) {
             videoSelect.innerHTML = `<option value="">${t('settings.noCamerasFound')}</option>`;
@@ -4436,7 +4469,7 @@ function populateDeviceSelects() {
     if (audioSelect) {
         audioSelect.innerHTML = '';
         // Check if we actually have microphone access by checking the stream
-        const hasMic = stream && stream.getAudioTracks().length > 0;
+        const hasMic = deviceStream && deviceStream.getAudioTracks().length > 0;
 
         if (!hasMic) {
             audioSelect.innerHTML = `<option value="">${t('settings.noMicrophonesFound')}</option>`;
@@ -4478,14 +4511,17 @@ function populateDeviceSelects() {
 
 // Update UI elements based on available devices
 function updateUIForAvailableDevices() {
+    const deviceStream = getDeviceStream();
+
     // A stopped track (readyState 'ended') still counts — the device was available at start
-    const hasCamera = stream && stream.getVideoTracks().length > 0 && availableDevices.videoInputs.length > 0;
-    const hasMic = stream && stream.getAudioTracks().length > 0;
+    const hasCamera =
+        deviceStream && deviceStream.getVideoTracks().length > 0 && availableDevices.videoInputs.length > 0;
+    const hasMic = deviceStream && deviceStream.getAudioTracks().length > 0;
 
     // Handle video button and local video
     if (!hasCamera) {
         if (videoBtn) {
-            videoBtn.classList.add('btn-danger');
+            if (!isScreenSharing) videoBtn.classList.add('btn-danger');
             videoBtn.disabled = true;
             videoBtn.style.opacity = '0.5';
             videoBtn.title = t('errors.noCameraAvailable');
@@ -4493,7 +4529,7 @@ function updateUIForAvailableDevices() {
         if (swapCameraBtn) {
             swapCameraBtn.style.display = 'none';
         }
-        if (localVideoContainer) {
+        if (localVideoContainer && !isScreenSharing) {
             showCameraOffOverlay('local', true);
         }
     } else {
@@ -4527,8 +4563,9 @@ async function refreshDevices(showToast = true) {
     try {
         // Only request permissions if we don't already have an active stream
         // This prevents re-opening the camera (turning on LED) when it was turned off
-        const hasLiveVideoTrack = stream && stream.getVideoTracks().some((t) => t.readyState === 'live');
-        const hasLiveAudioTrack = stream && stream.getAudioTracks().some((t) => t.readyState === 'live');
+        const deviceStream = getDeviceStream();
+        const hasLiveVideoTrack = deviceStream && deviceStream.getVideoTracks().some((t) => t.readyState === 'live');
+        const hasLiveAudioTrack = deviceStream && deviceStream.getAudioTracks().some((t) => t.readyState === 'live');
 
         if (!hasLiveVideoTrack && !hasLiveAudioTrack) {
             // No live tracks — we need to request permission to enumerate labeled devices
@@ -4607,6 +4644,21 @@ async function updateVideoStream() {
 
         if (!videoTrack) {
             throw new Error('No video track found in new stream');
+        }
+
+        // Keep sharing the screen: the new camera is used once the share stops
+        if (isScreenSharing) {
+            const oldCameraTrack = originalStream.getVideoTracks()[0];
+            if (oldCameraTrack) {
+                originalStream.removeTrack(oldCameraTrack);
+                oldCameraTrack.stop();
+            }
+            if (wasCameraOffBeforeScreenShare) {
+                videoTrack.stop();
+                videoTrack.enabled = false;
+            }
+            originalStream.addTrack(videoTrack);
+            return;
         }
 
         // Remove old track from stream
@@ -4692,9 +4744,15 @@ async function updateAudioStream() {
             throw new Error('No audio track found in new stream');
         }
 
+        // Stay muted when switching microphone while muted
+        audioTrack.enabled = !audioBtn.classList.contains('btn-danger');
+
+        const oldAudioTrack = getDeviceStream()?.getAudioTracks()[0];
+
         // Update peer connection if it exists
         if (thisConnection) {
-            const sender = thisConnection.getSenders().find((s) => s.track && s.track.kind === 'audio');
+            const audioSenders = thisConnection.getSenders().filter((s) => s.track && s.track.kind === 'audio');
+            const sender = audioSenders.find((s) => s.track === oldAudioTrack) || audioSenders[0];
             if (sender) {
                 await sender.replaceTrack(audioTrack);
             } else {
@@ -4703,15 +4761,13 @@ async function updateAudioStream() {
             }
         }
 
-        // Update local stream
-        if (stream) {
-            const oldAudioTrack = stream.getAudioTracks()[0];
-            if (oldAudioTrack) {
-                stream.removeTrack(oldAudioTrack);
-                oldAudioTrack.stop();
-            }
-            stream.addTrack(audioTrack);
-        }
+        // Update local stream, and the camera stream restored when the screen share stops
+        new Set([stream, getDeviceStream()]).forEach((target) => {
+            if (!target) return;
+            if (oldAudioTrack) target.removeTrack(oldAudioTrack);
+            target.addTrack(audioTrack);
+        });
+        if (oldAudioTrack) oldAudioTrack.stop();
 
         // Stop other tracks from the temporary stream
         newStream.getVideoTracks().forEach((track) => track.stop());
@@ -4723,8 +4779,8 @@ async function updateAudioStream() {
 
 async function setAudioOutputDevice(deviceId) {
     try {
-        if (remoteVideo && typeof remoteVideo.setSinkId === 'function') {
-            await remoteVideo.setSinkId(deviceId);
+        if (remoteAudio && typeof remoteAudio.setSinkId === 'function') {
+            await remoteAudio.setSinkId(deviceId);
             selectedDevices.audioOutput = deviceId;
         } else {
             console.warn('Browser does not support audio output device selection');
