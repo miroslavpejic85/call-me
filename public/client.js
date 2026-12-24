@@ -2266,7 +2266,7 @@ function handleMediaStreamError(error) {
 }
 
 // Initialize WebRTC connection
-function initializeConnection() {
+function initializeConnection({ isAnswerer = false } = {}) {
     thisConnection = new RTCPeerConnection(config);
 
     // Handle incoming data channels (file transfer, etc.)
@@ -2278,18 +2278,20 @@ function initializeConnection() {
     // Never negotiate stopped tracks (for example, a camera disabled before the call).
     // Reserve a sendrecv transceiver instead so audio and video remain independent and
     // either kind can be enabled later with replaceTrack(), without renegotiation.
+    // The answerer must not reserve here: an incoming offer never reuses transceivers created
+    // by addTransceiver(), see enableAnswererSending().
     const liveTracks = stream.getTracks().filter((track) => track.readyState === 'live');
     liveTracks.forEach((track) => thisConnection.addTrack(track, stream));
 
     const hasLiveVideo = liveTracks.some((track) => track.kind === 'video');
     const hasLiveAudio = liveTracks.some((track) => track.kind === 'audio');
 
-    if (!hasLiveVideo) {
+    if (!hasLiveVideo && !isAnswerer) {
         thisConnection.addTransceiver('video', { direction: 'sendrecv' });
         console.log('Added empty sendrecv video transceiver');
     }
 
-    if (!hasLiveAudio) {
+    if (!hasLiveAudio && !isAnswerer) {
         thisConnection.addTransceiver('audio', { direction: 'sendrecv' });
         console.log('Added empty sendrecv audio transceiver');
     }
@@ -2337,6 +2339,20 @@ function initializeConnection() {
     thisConnection.oniceconnectionstatechange = (event) => {
         console.log('ICE connection state change:', thisConnection.iceConnectionState);
     };
+}
+
+// Transceivers created by the remote offer for kinds without a local track are recvonly:
+// answer them as sendrecv so the camera/mic can be enabled later with replaceTrack().
+async function enableAnswererSending() {
+    for (const transceiver of thisConnection.getTransceivers()) {
+        if (transceiver.direction !== 'recvonly') continue;
+        transceiver.direction = 'sendrecv';
+
+        // The device may have been enabled while the offer was being applied
+        const kind = transceiver.receiver.track.kind;
+        const liveTrack = stream.getTracks().find((track) => track.kind === kind && track.readyState === 'live');
+        if (liveTrack) await transceiver.sender.replaceTrack(liveTrack);
+    }
 }
 
 // Create and send an offer
@@ -2504,10 +2520,11 @@ async function handleOffer(data) {
     updateUsernameDisplay();
 
     // Initialize fresh connection for incoming call
-    initializeConnection();
+    initializeConnection({ isAnswerer: true });
 
     await thisConnection.setRemoteDescription(new RTCSessionDescription(offer));
     try {
+        await enableAnswererSending();
         const answer = await thisConnection.createAnswer();
         await thisConnection.setLocalDescription(answer);
         sendMsg({
