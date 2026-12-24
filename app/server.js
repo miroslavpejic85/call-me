@@ -768,7 +768,7 @@ function handleConnection(socket) {
     sendPing(socket);
 
     // Set up event listeners for incoming messages and disconnect
-    socket.on('message', handleMessage);
+    socket.on('message', handleMessageSafely);
     socket.on('disconnect', handleClose);
 
     // Returns true if the socket has exceeded its allowed message rate.
@@ -783,6 +783,20 @@ function handleConnection(socket) {
         return msgCount > config.socketRateLimitMax;
     }
 
+    // An exception escaping a Socket.IO listener terminates the process, so contain it
+    // here: a bad message must only affect its sender.
+    function handleMessageSafely(data) {
+        try {
+            handleMessage(data);
+        } catch (err) {
+            log.error('Error handling socket message', {
+                id: socket.id,
+                ip: socket.data.clientIp,
+                error: err.stack,
+            });
+        }
+    }
+
     // Function to handle incoming messages
     function handleMessage(data) {
         if (!data || typeof data !== 'object') return;
@@ -794,6 +808,11 @@ function handleConnection(socket) {
                 user: socket.username,
             });
             sendError(socket, 'Rate limit exceeded. Please slow down.');
+            return;
+        }
+
+        if (!hasValidMessageFields(data)) {
+            log.warn('Dropped malformed socket message', { id: socket.id, ip: socket.data.clientIp });
             return;
         }
 
@@ -1047,13 +1066,18 @@ function handleConnection(socket) {
                 } else {
                     // User is offline — try push notification
                     if (type === 'offerAccept' && config.pushEnabled) {
-                        sendPushNotification(room, toName, socket.username).then((sent) => {
-                            if (sent) {
-                                sendMsgTo(socket, { type: 'pushSent', username: toName });
-                            } else {
-                                sendMsgTo(socket, { type: 'notfound', username: toName });
-                            }
-                        });
+                        sendPushNotification(room, toName, socket.username)
+                            .catch((err) => {
+                                log.error('Push notification error', { to: toName, error: err.message });
+                                return false;
+                            })
+                            .then((sent) => {
+                                if (sent) {
+                                    sendMsgTo(socket, { type: 'pushSent', username: toName });
+                                } else {
+                                    sendMsgTo(socket, { type: 'notfound', username: toName });
+                                }
+                            });
                     } else {
                         log.warn(`Recipient (${toName}) not found`);
                         sendMsgTo(socket, { type: 'notfound', username: toName });
@@ -1266,13 +1290,21 @@ function handleConnection(socket) {
     }
 }
 
+// Fields used to build map keys and log lines must be strings when present: an arbitrary
+// client-supplied object may throw when converted to a string.
+function hasValidMessageFields(data) {
+    return [data.type, data.name, data.from, data.to].every(
+        (value) => value === undefined || value === null || typeof value === 'string'
+    );
+}
+
 // Allow letters, numbers, underscores, periods, hyphens, and @. Length: 3-36 characters.
 // NOTE: the hyphen is intentionally placed at the end of the character class so it is
 // treated literally. Writing it as ".-@" would form a range (0x2E–0x40) that would wrongly
 // allow characters such as < > : ; / = ? and open an HTML-injection vector.
 function isValidUsername(username) {
     const usernamePattern = /^[a-zA-Z0-9_.@-]{3,36}$/;
-    return usernamePattern.test(username);
+    return typeof username === 'string' && usernamePattern.test(username);
 }
 
 // Send push notification to an offline user
