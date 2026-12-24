@@ -24,5 +24,6 @@ We would like to extend our gratitude to the following individuals for their res
 | `Vishal Shukla`     | [GitHub](https://github.com/shukla304)   |
 | `Kundaliya Dhruvil` | [GitHub](https://github.com/d4ruvil)     |
 | `skeletonsec`       | [GitHub](https://github.com/skeletonsec) |
+| `ooclaar`           | [GitHib](https://github.com/ooclaar)     |
 
 Their dedication to security has contributed to the continuous improvement of our systems, ensuring the safety and privacy of our users and data.
