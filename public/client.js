@@ -98,6 +98,7 @@ const remoteUsername = document.getElementById('remoteUsername');
 const remoteVideo = document.getElementById('remoteVideo');
 const remoteVideoContainer = document.getElementById('remoteVideoContainer');
 const remoteCameraContainer = document.getElementById('remoteCameraContainer');
+const remoteScreenContainer = document.getElementById('remoteScreenContainer');
 const remoteScreen = document.getElementById('remoteScreen');
 const localScreenContainer = document.getElementById('localScreenContainer');
 const localScreen = document.getElementById('localScreen');
@@ -1007,7 +1008,8 @@ function handleListeners() {
     exitSidebarBtn.addEventListener('click', handleExitSidebarClick);
     localVideoContainer.addEventListener('click', toggleFullScreen);
     remoteVideo.addEventListener('click', toggleFullScreen);
-    remoteScreen.addEventListener('click', toggleFullScreen);
+    // The container goes full screen, so that the screen can be zoomed there too
+    enableTouchZoom(remoteScreenContainer, remoteScreen, () => toggleElementFullScreen(remoteScreenContainer));
     localScreen.addEventListener('click', toggleFullScreen);
     usernameIn.addEventListener('keyup', (e) => handleKeyUp(e, handleSignInClick));
     usernameIn.addEventListener('input', () => usernameIn.classList.remove('is-generated'));
@@ -1636,7 +1638,7 @@ function updateRemoteScreen() {
     remoteVideoContainer.classList.toggle('remote-screen-active', show);
     if (show) {
         remoteScreen.play().catch(() => {});
-    } else if (document.fullscreenElement === remoteScreen) {
+    } else if (document.fullscreenElement === remoteScreenContainer) {
         document.exitFullscreen();
     }
 }
@@ -1882,8 +1884,117 @@ function handleExitSidebarClick() {
 
 // Toggle video full screen mode
 function toggleFullScreen(e) {
-    if (!e.target.srcObject) return;
-    document.fullscreenElement ? document.exitFullscreen() : e.target.requestFullscreen?.();
+    if (e.target.srcObject) toggleElementFullScreen(e.target);
+}
+
+function toggleElementFullScreen(element) {
+    document.fullscreenElement ? document.exitFullscreen() : element.requestFullscreen?.();
+}
+
+// Zoom a video inside its container on touch screens: pinch to zoom, drag to move around and
+// double tap to zoom in or out. `onTap` is called on a mouse click, or a single tap when not zoomed.
+function enableTouchZoom(container, video, onTap) {
+    const MAX_SCALE = 6;
+    const DOUBLE_TAP_SCALE = 3;
+    const TAP_MS = 300;
+    const TAP_MOVE_PX = 10;
+
+    const pointers = new Map(); // Fingers on the screen
+    let scale = 1;
+    let position = { x: 0, y: 0 };
+    let tapStart = null;
+    let tapTimerId = null;
+    let isTouch = false;
+
+    // Keep the picture (without its black bars) covering the view, or centered when smaller
+    function clampOffset(offset, viewSize, pictureSize) {
+        const bar = ((viewSize - pictureSize) / 2) * scale;
+        const size = pictureSize * scale;
+        const start = size <= viewSize ? (viewSize - size) / 2 : Math.min(0, Math.max(viewSize - size, offset + bar));
+        return start - bar;
+    }
+
+    // Zoom so that the point of the picture under `from` ends up under `to`
+    function zoom(newScale, from, to = from, animate = false) {
+        const { clientWidth: width, clientHeight: height } = container;
+        const fit = Math.min(width / video.videoWidth, height / video.videoHeight);
+        if (!Number.isFinite(fit)) return;
+
+        const previousScale = scale;
+        scale = Math.min(MAX_SCALE, Math.max(1, newScale));
+        const ratio = scale / previousScale;
+        position = {
+            x: clampOffset(to.x - (from.x - position.x) * ratio, width, video.videoWidth * fit),
+            y: clampOffset(to.y - (from.y - position.y) * ratio, height, video.videoHeight * fit),
+        };
+        video.style.transition = animate ? 'transform 0.2s' : 'none';
+        video.style.transform = scale > 1 ? `translate(${position.x}px, ${position.y}px) scale(${scale})` : '';
+    }
+
+    function reset() {
+        scale = 1;
+        position = { x: 0, y: 0 };
+        video.style.transform = '';
+    }
+
+    function getPoint(e) {
+        const { left, top } = container.getBoundingClientRect();
+        return { x: e.clientX - left, y: e.clientY - top };
+    }
+
+    // Center of the fingers, and the distance between them (0 with a single finger)
+    function getGesture() {
+        const [a, b = a] = pointers.values();
+        return { center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, distance: Math.hypot(a.x - b.x, a.y - b.y) };
+    }
+
+    function handleTap(point) {
+        if (tapTimerId) {
+            clearTimeout(tapTimerId);
+            tapTimerId = null;
+            zoom(scale > 1 ? 1 : DOUBLE_TAP_SCALE, point, point, true);
+            return;
+        }
+        // Wait for a possible second tap
+        tapTimerId = setTimeout(() => {
+            tapTimerId = null;
+            if (scale === 1) onTap();
+        }, TAP_MS);
+    }
+
+    container.addEventListener('pointerdown', (e) => {
+        isTouch = e.pointerType !== 'mouse';
+        if (!isTouch) return;
+        const point = getPoint(e);
+        pointers.set(e.pointerId, point);
+        tapStart = pointers.size === 1 ? { ...point, time: e.timeStamp } : null;
+    });
+
+    container.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        const point = getPoint(e);
+        if (tapStart && Math.hypot(point.x - tapStart.x, point.y - tapStart.y) > TAP_MOVE_PX) tapStart = null;
+
+        const before = getGesture();
+        pointers.set(e.pointerId, point);
+        const after = getGesture();
+        zoom(before.distance ? (scale * after.distance) / before.distance : scale, before.center, after.center);
+    });
+
+    ['pointerup', 'pointercancel'].forEach((type) => {
+        container.addEventListener(type, (e) => {
+            if (!pointers.delete(e.pointerId)) return;
+            if (type === 'pointerup' && tapStart && e.timeStamp - tapStart.time < TAP_MS) handleTap(tapStart);
+            tapStart = null;
+        });
+    });
+
+    container.addEventListener('click', () => {
+        if (!isTouch) onTap(); // Taps are handled above
+    });
+
+    // Rotation, full screen, and start or end of the screen share
+    new ResizeObserver(reset).observe(container);
 }
 
 // Handle ping message from the server

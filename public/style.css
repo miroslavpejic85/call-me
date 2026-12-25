@@ -894,6 +894,11 @@ video::-webkit-media-controls {
 }
 
 .camera-off-overlay .username {
+    max-width: 100%;
+    padding: 0 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 4px;
@@ -1011,9 +1016,7 @@ video::-webkit-media-controls {
     width: 100%;
     box-sizing: border-box;
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    text-align: center;
     color: #fff;
     background: var(--glass-bg-strong);
     padding: 5px 10px;
@@ -1042,9 +1045,9 @@ video::-webkit-media-controls {
 
 #localUsername::before {
     content: '';
+    display: inline-block;
     width: 7px;
     height: 7px;
-    flex: 0 0 7px;
     border-radius: 50%;
     background: var(--success-color);
     margin-right: 4px;
@@ -1113,18 +1116,19 @@ video::-webkit-media-controls {
 }
 
 #localScreenContainer:not(.active),
-#remoteScreen {
+#remoteScreenContainer {
     display: none;
 }
 
-#localScreen {
+#localScreen,
+#remoteScreen {
     height: 100%;
 }
 
 #localScreenContainer i {
     position: absolute;
     left: 8px;
-    bottom: 8px;
+    top: 8px;
     font-size: 0.8rem;
     color: #fff;
     text-shadow: 0 1px 3px #000;
@@ -1141,12 +1145,20 @@ video::-webkit-media-controls {
     flex: none;
 }
 
-.remote-screen-active #remoteScreen {
+.remote-screen-active #remoteScreenContainer {
     display: block;
     flex: 1 1 0;
     min-width: 0;
     min-height: 0;
     border-radius: 11px;
+    overflow: hidden;
+    background: #000;
+    touch-action: none; /* Gestures are handled by enableTouchZoom() */
+}
+
+#remoteScreen {
+    border-radius: 0;
+    transform-origin: 0 0;
 }
 
 .remote-screen-active #remoteCameraContainer {
@@ -1216,11 +1228,28 @@ video::-webkit-media-controls {
     display: block;
 }
 
+/* On the tile it takes the place of the dot in the name bar */
 .remote-screen-active #remoteAudioDisabled {
-    right: 6px;
-    bottom: 6px;
-    padding: 5px 6px;
-    font-size: 0.7rem;
+    inset: 10px auto auto 8px;
+    z-index: 103;
+    padding: 0;
+    font-size: 0.75rem;
+    background: none;
+    border: none;
+}
+
+.remote-screen-active #remoteCameraContainer:has(#remoteAudioDisabled.show) #remoteUsername {
+    padding-left: 26px;
+}
+
+.remote-screen-active #remoteCameraContainer:has(#remoteAudioDisabled.show) #remoteUsername::before {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .remote-screen-active #remoteAudioDisabled {
+        top: 6px;
+    }
 }
 
 /* Phones in landscape: small tiles, leaving room for the session time below them */
@@ -1235,12 +1264,6 @@ video::-webkit-media-controls {
         padding: 4px 8px;
         font-size: 0.7rem;
     }
-}
-
-/* Small tile: don't cover the text of the camera off overlay */
-.remote-screen-active #remoteCameraContainer:has(> .camera-off-overlay.show) #remoteAudioDisabled {
-    top: 6px;
-    bottom: auto;
 }
 
 #roomPage > .room-controls {

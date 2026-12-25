@@ -55,7 +55,7 @@ href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 - `Customize the room background` with built-in images or one uploaded from your device.
 - `Toggle your microphone` (mute/unmute).
 - `Toggle your camera` (video on/off).
-- `Share your screen` alongside your camera (start/stop).
+- `Share your screen` alongside your camera (start/stop), with pinch to zoom on touch screens.
 - `Share files` with other participants.
 - `Hang up the call` when finished.
 - `Enable Host Protection` mode with a password.
