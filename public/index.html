@@ -776,6 +776,15 @@
         <!-- Private chat (direct message) panel -->
         <div id="privateChatPanel" class="private-chat-panel">
             <div class="private-chat-header">
+                <button
+                    type="button"
+                    id="privateChatCloseBtn"
+                    class="btn btn-exit-sidebar"
+                    title="Back"
+                    data-i18n-title="chat.back"
+                >
+                    <i class="fas fa-arrow-left"></i>
+                </button>
                 <div class="private-chat-title">
                     <div id="privateChatAvatar" class="user-avatar"></div>
                     <span id="privateChatWith" class="private-chat-with"></span>
@@ -796,14 +805,6 @@
                     data-i18n-title="chat.clearTitle"
                 >
                     <i class="fas fa-trash"></i>
-                </button>
-                <button
-                    id="privateChatCloseBtn"
-                    class="btn btn-exit-sidebar"
-                    title="Close"
-                    data-i18n-title="room.closeSidebar"
-                >
-                    <i class="fas fa-times"></i>
                 </button>
             </div>
             <div id="privateChatMessages" class="chat-messages"></div>

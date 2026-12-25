@@ -2554,7 +2554,13 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     font-size: var(--font-size-sm);
 }
 
-/* Save private chat: blue hover instead of red */
+.private-chat-header #privateChatCloseBtn {
+    width: 38px;
+    padding: 0;
+}
+
+/* Back / save private chat: blue hover instead of red */
+.private-chat-header #privateChatCloseBtn:hover,
 .private-chat-header #privateChatSaveBtn:hover {
     color: var(--primary-light);
     background: rgba(59, 130, 246, 0.15);
