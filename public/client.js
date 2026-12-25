@@ -1013,8 +1013,11 @@ function handleListeners() {
     localVideoContainer.addEventListener('click', toggleFullScreen);
     remoteVideo.addEventListener('click', toggleFullScreen);
     // The container goes full screen, so that the screen can be zoomed there too
-    enableTouchZoom(remoteScreenContainer, remoteScreen, () => toggleElementFullScreen(remoteScreenContainer));
+    enableTouchZoom(remoteScreenContainer, enableWheelZoom(remoteScreen), () =>
+        toggleElementFullScreen(remoteScreenContainer)
+    );
     localScreen.addEventListener('click', toggleFullScreen);
+    [localVideo, remoteVideo, localScreen].forEach(enableWheelZoom);
     usernameIn.addEventListener('keyup', (e) => handleKeyUp(e, handleSignInClick));
     usernameIn.addEventListener('input', () => {
         usernameIn.classList.remove('is-generated');
@@ -1913,20 +1916,12 @@ function toggleElementFullScreen(element) {
     document.fullscreenElement ? document.exitFullscreen() : element.requestFullscreen?.();
 }
 
-// Zoom a video inside its container on touch screens: pinch to zoom, drag to move around and
-// double tap to zoom in or out. `onTap` is called on a mouse click, or a single tap when not zoomed.
-function enableTouchZoom(container, video, onTap) {
+// Zoom a video inside its own box, around the center so that a mirrored camera stays mirrored
+function createVideoZoom(video) {
     const MAX_SCALE = 6;
-    const DOUBLE_TAP_SCALE = 3;
-    const TAP_MS = 300;
-    const TAP_MOVE_PX = 10;
 
-    const pointers = new Map(); // Fingers on the screen
     let scale = 1;
-    let position = { x: 0, y: 0 };
-    let tapStart = null;
-    let tapTimerId = null;
-    let isTouch = false;
+    let position = { x: 0, y: 0 }; // Top left corner of the zoomed video
 
     // Keep the picture (without its black bars) covering the view, or centered when smaller
     function clampOffset(offset, viewSize, pictureSize) {
@@ -1938,31 +1933,83 @@ function enableTouchZoom(container, video, onTap) {
 
     // Zoom so that the point of the picture under `from` ends up under `to`
     function zoom(newScale, from, to = from, animate = false) {
-        const { clientWidth: width, clientHeight: height } = container;
-        const fit = Math.min(width / video.videoWidth, height / video.videoHeight);
+        const { offsetWidth: width, offsetHeight: height, videoWidth, videoHeight } = video;
+        const isCover = getComputedStyle(video).objectFit === 'cover';
+        const fit = Math[isCover ? 'max' : 'min'](width / videoWidth, height / videoHeight);
         if (!Number.isFinite(fit)) return;
 
         const previousScale = scale;
         scale = Math.min(MAX_SCALE, Math.max(1, newScale));
         const ratio = scale / previousScale;
         position = {
-            x: clampOffset(to.x - (from.x - position.x) * ratio, width, video.videoWidth * fit),
-            y: clampOffset(to.y - (from.y - position.y) * ratio, height, video.videoHeight * fit),
+            x: clampOffset(to.x - (from.x - position.x) * ratio, width, Math.min(width, videoWidth * fit)),
+            y: clampOffset(to.y - (from.y - position.y) * ratio, height, Math.min(height, videoHeight * fit)),
         };
-        video.style.transition = animate ? 'transform 0.2s' : 'none';
-        video.style.transform = scale > 1 ? `translate(${position.x}px, ${position.y}px) scale(${scale})` : '';
+        const x = position.x + ((scale - 1) * width) / 2;
+        const y = position.y + ((scale - 1) * height) / 2;
+        video.style.transition = animate ? 'translate 0.2s, scale 0.2s' : '';
+        video.style.translate = scale > 1 ? `${x}px ${y}px` : '';
+        video.style.scale = scale > 1 ? scale : '';
     }
 
     function reset() {
         scale = 1;
         position = { x: 0, y: 0 };
-        video.style.transform = '';
+        video.style.transition = '';
+        video.style.translate = '';
+        video.style.scale = '';
     }
 
+    // Position of the pointer in the video box, as if it was not zoomed
     function getPoint(e) {
+        if (document.fullscreenElement === video) return { x: e.clientX, y: e.clientY };
+        const container = video.offsetParent;
         const { left, top } = container.getBoundingClientRect();
-        return { x: e.clientX - left, y: e.clientY - top };
+        return {
+            x: e.clientX - left - container.clientLeft - video.offsetLeft,
+            y: e.clientY - top - container.clientTop - video.offsetTop,
+        };
     }
+
+    // Rotation, full screen, and start or end of the screen share
+    new ResizeObserver(reset).observe(video);
+    // Another stream, or the end of the call
+    video.addEventListener('emptied', reset);
+
+    return { zoom, getPoint, getScale: () => scale };
+}
+
+// Zoom a video at the mouse position with the wheel
+function enableWheelZoom(video) {
+    const WHEEL_FACTOR = 1.1;
+    const videoZoom = createVideoZoom(video);
+
+    video.addEventListener(
+        'wheel',
+        (e) => {
+            // Horizontal scrolling is not a zoom
+            if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+            e.preventDefault();
+            const scale = videoZoom.getScale();
+            videoZoom.zoom(e.deltaY < 0 ? scale * WHEEL_FACTOR : scale / WHEEL_FACTOR, videoZoom.getPoint(e));
+        },
+        { passive: false }
+    );
+
+    return videoZoom;
+}
+
+// Zoom a video inside its container on touch screens: pinch to zoom, drag to move around and
+// double tap to zoom in or out. `onTap` is called on a mouse click, or a single tap when not zoomed.
+function enableTouchZoom(container, { zoom, getPoint, getScale }, onTap) {
+    const DOUBLE_TAP_SCALE = 3;
+    const TAP_MS = 300;
+    const TAP_MOVE_PX = 10;
+
+    const pointers = new Map(); // Fingers on the screen
+    let tapStart = null;
+    let tapTimerId = null;
+    let isTouch = false;
 
     // Center of the fingers, and the distance between them (0 with a single finger)
     function getGesture() {
@@ -1974,13 +2021,13 @@ function enableTouchZoom(container, video, onTap) {
         if (tapTimerId) {
             clearTimeout(tapTimerId);
             tapTimerId = null;
-            zoom(scale > 1 ? 1 : DOUBLE_TAP_SCALE, point, point, true);
+            zoom(getScale() > 1 ? 1 : DOUBLE_TAP_SCALE, point, point, true);
             return;
         }
         // Wait for a possible second tap
         tapTimerId = setTimeout(() => {
             tapTimerId = null;
-            if (scale === 1) onTap();
+            if (getScale() === 1) onTap();
         }, TAP_MS);
     }
 
@@ -2000,7 +2047,8 @@ function enableTouchZoom(container, video, onTap) {
         const before = getGesture();
         pointers.set(e.pointerId, point);
         const after = getGesture();
-        zoom(before.distance ? (scale * after.distance) / before.distance : scale, before.center, after.center);
+        const ratio = before.distance ? after.distance / before.distance : 1;
+        zoom(getScale() * ratio, before.center, after.center);
     });
 
     ['pointerup', 'pointercancel'].forEach((type) => {
@@ -2014,9 +2062,6 @@ function enableTouchZoom(container, video, onTap) {
     container.addEventListener('click', () => {
         if (!isTouch) onTap(); // Taps are handled above
     });
-
-    // Rotation, full screen, and start or end of the screen share
-    new ResizeObserver(reset).observe(container);
 }
 
 // Handle ping message from the server

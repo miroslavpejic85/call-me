@@ -1157,6 +1157,7 @@ video::-webkit-media-controls {
 }
 
 .remote-screen-active #remoteScreenContainer {
+    position: relative;
     display: block;
     flex: 1 1 0;
     min-width: 0;
@@ -1169,7 +1170,6 @@ video::-webkit-media-controls {
 
 #remoteScreen {
     border-radius: 0;
-    transform-origin: 0 0;
 }
 
 .remote-screen-active #remoteCameraContainer {

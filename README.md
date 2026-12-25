@@ -56,6 +56,7 @@ href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 - `Toggle your microphone` (mute/unmute).
 - `Toggle your camera` (video on/off).
 - `Share your screen` alongside your camera (start/stop), with pinch to zoom on touch screens.
+- `Zoom with the mouse wheel` on any camera or shared screen, at the pointer position.
 - `Share files` with other participants.
 - `Hang up the call` when finished.
 - `Enable Host Protection` mode with a password.
