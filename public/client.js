@@ -157,6 +157,7 @@ let screenStream = null; // Shared screen with its optional audio, null when not
 
 // User list state
 let userSignedIn = false;
+let sessionToken = null; // Lets this client take its place back after a reconnection
 let autoCallTimer = null; // Pending call to start once signed in
 let allConnectedUsers = [];
 let filteredUsers = [];
@@ -888,6 +889,19 @@ function secondsToHms(d) {
 // Handle WebSocket connection establishment
 function handleSocketConnect() {
     console.log('Connected to the signaling server');
+    if (!userSignedIn) return;
+
+    // The connection was lost and the server has signed this user out: sign in again, otherwise
+    // nobody in the room can see or call them. Calls still ringing were cancelled by the server.
+    if (!connectedUser && (pendingUser || incomingCallData)) handleLeave(false);
+    // Not sendMsg(), which replaces the name with the one of the peer
+    socket.emit('message', {
+        type: 'signIn',
+        name: userName,
+        room: roomName,
+        sessionToken,
+        inCall: Boolean(connectedUser),
+    });
 }
 
 // Handle WebSocket errors
@@ -2184,7 +2198,7 @@ async function handleSignIn(data) {
             window.location.assign(roomFull.url || '/');
             return;
         }
-        if (reason === 'usernameInUse') {
+        if (reason === 'usernameInUse' && !userSignedIn) {
             // Stay on the form, without calling anyone until the user signs in again
             clearInterval(autoCallTimer);
             showUsernameError(true);
@@ -2197,6 +2211,18 @@ async function handleSignIn(data) {
             setTimeout(handleLeaveClick, 3000);
         }
     } else {
+        sessionToken = data.sessionToken;
+
+        // Signed in again after a reconnection: media, UI and any active call are still in place
+        if (userSignedIn) {
+            if (iceServers) config.iceServers = iceServers;
+            sendMediaStatusToServer();
+            if (pushSubscription) {
+                socket.emit('message', { type: 'pushSubscription', subscription: pushSubscription.toJSON() });
+            }
+            return;
+        }
+
         userSignedIn = true;
 
         // Keep the local room in sync with the server-resolved room name
@@ -4908,3 +4934,11 @@ async function testSpeaker() {
 window.onbeforeunload = () => {
     handleLeaveClick();
 };
+
+// Mobile browsers may skip 'beforeunload': closing the connection ends the call for the peer too
+window.addEventListener('pagehide', () => socket?.disconnect());
+
+// A page restored from the back/forward cache has no connection anymore
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) window.location.reload();
+});

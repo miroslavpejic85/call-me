@@ -65,6 +65,7 @@ function connect(port) {
             send: (message) => ws.send(`42${JSON.stringify(['message', message])}`),
             sendRaw: (json) => ws.send(`42["message",${json}]`),
             close: () => ws.close(),
+            disconnect: () => ws.send('41'),
             has: (type) => received.some((message) => message.type === type),
             waitFor: (type) =>
                 new Promise((resolveMessage, rejectMessage) => {

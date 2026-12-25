@@ -124,6 +124,11 @@ const pendingOfferConsent = new Map();
 // is relayed, so only the two participants of that call can exchange it (key: callKey(room, a, b)).
 const activeSignalingPairs = new Map();
 
+// Calls of users whose connection dropped: the call ends when the timer fires, unless the same
+// client signs in again first (key: roomKey(room, user) -> { sessionToken, timer }).
+const interruptedCalls = new Map();
+const CALL_RESUME_MS = 3000;
+
 // Timestamp (ms) when the server process started, used for uptime reporting.
 const serverStartedAt = Date.now();
 
@@ -992,7 +997,15 @@ function handleConnection(socket) {
 
         const key = roomKey(room, name);
 
-        if (users.has(key)) {
+        // The session token proves this is the same client reconnecting. Its previous connection may
+        // still look alive here (for example, after a network change), so it is replaced.
+        const previousSocket = users.get(key);
+        const isReplacing =
+            previousSocket !== undefined &&
+            previousSocket !== socket &&
+            previousSocket.sessionToken === data.sessionToken;
+
+        if (previousSocket && !isReplacing) {
             sendMsgTo(socket, {
                 type: 'signIn',
                 success: false,
@@ -1002,7 +1015,11 @@ function handleConnection(socket) {
             return;
         }
 
-        if (config.roomMaxParticipants > 0 && getConnectedUsers(room).length >= config.roomMaxParticipants) {
+        if (
+            !isReplacing &&
+            config.roomMaxParticipants > 0 &&
+            getConnectedUsers(room).length >= config.roomMaxParticipants
+        ) {
             sendMsgTo(socket, {
                 type: 'signIn',
                 success: false,
@@ -1013,9 +1030,25 @@ function handleConnection(socket) {
             return;
         }
 
+        const interruptedCall = interruptedCalls.get(key);
+        clearTimeout(interruptedCall?.timer);
+        interruptedCalls.delete(key);
+
+        const isSameClient = isReplacing || interruptedCall?.sessionToken === data.sessionToken;
+        // Anyone else taking this name, or a client no longer in the call, must not inherit it
+        if (!isSameClient || data.inCall !== true) {
+            endCallsForUser(room, name);
+        }
+
+        if (isReplacing) {
+            previousSocket.username = null; // Its 'disconnect' must not sign out the new connection
+            previousSocket.disconnect(true);
+        }
+
         users.set(key, socket);
         socket.username = name;
         socket.room = room;
+        socket.sessionToken = crypto.randomUUID();
         socket.connectedAt = Date.now();
         socket.join(ioRoom(room));
 
@@ -1029,9 +1062,15 @@ function handleConnection(socket) {
         log.debug('User signed in:', { name, room });
         // Deliver iceServers (including any TURN credentials) only after
         // successful authentication, not on the anonymous ping.
-        sendMsgTo(socket, { type: 'signIn', success: true, iceServers: config.iceServers, room });
+        sendMsgTo(socket, {
+            type: 'signIn',
+            success: true,
+            iceServers: config.iceServers,
+            room,
+            sessionToken: socket.sessionToken,
+        });
         broadcastConnectedUsers(room);
-        sendWebhook('user.joined', { room, user: name });
+        if (!isReplacing) sendWebhook('user.joined', { room, user: name });
     }
 
     // Function to handle offer request
@@ -1315,7 +1354,7 @@ function handleConnection(socket) {
     }
 
     // Function to handle the closing of a connection
-    function handleClose() {
+    function handleClose(reason) {
         // Release this socket's slot in the per-IP connection counter.
         const ip = socket.data.clientIp;
         if (ip) {
@@ -1335,11 +1374,19 @@ function handleConnection(socket) {
             users.delete(key);
             userMediaStatus.delete(key); // Clean up media status
             pendingOfferConsent.delete(key);
-            clearPairEntriesFor(pendingCallInvitations, room, name);
-            clearActiveSignalingPairsFor(room, name);
+            cancelInvitationsForUser(room, name);
             broadcastConnectedUsers(room);
-            // End any active call this user was part of, then report the departure.
-            endCallsForUser(room, name);
+            // End any active call this user was part of, then report the departure. A dropped
+            // connection may come back, unlike one closed by the client.
+            if (reason !== 'client namespace disconnect' && hasActiveSignalingPairFor(room, name)) {
+                const timer = setTimeout(() => {
+                    interruptedCalls.delete(key);
+                    endCallsForUser(room, name);
+                }, CALL_RESUME_MS);
+                interruptedCalls.set(key, { sessionToken: socket.sessionToken, timer });
+            } else {
+                endCallsForUser(room, name);
+            }
             sendWebhook('user.left', { room, user: name });
         }
     }
@@ -1515,27 +1562,38 @@ function endCall(room, a, b) {
     });
 }
 
-// End any active calls a user is part of (used on disconnect).
+// End any active calls a user is part of and notify the other participants. Also revokes the
+// signaling authorization, so a departed participant's pair can't be reused to relay messages.
 function endCallsForUser(room, user) {
-    for (const [key, session] of callSessions) {
-        if (session.room === room && (session.caller === user || session.callee === user)) {
-            callSessions.delete(key);
-            const durationSeconds = Math.round((Date.now() - session.startedAt) / 1000);
-            sendWebhook('call.ended', {
-                room: session.room,
-                caller: session.caller,
-                callee: session.callee,
-                durationSeconds,
-            });
-        }
+    for (const peer of getPeersOf(activeSignalingPairs.keys(), room, user)) {
+        activeSignalingPairs.delete(callKey(room, user, peer));
+        endCall(room, user, peer);
+        notifyLeave(room, user, peer);
     }
 }
 
-// Revoke any consented signaling authorization involving a user (used on disconnect/leave)
-// so a departed participant's pair can't be reused to relay further offer/answer/candidate
-// messages.
-function clearActiveSignalingPairsFor(room, user) {
-    clearPairEntriesFor(activeSignalingPairs, room, user);
+// Cancel the calls still ringing from or to a user who disconnected
+function cancelInvitationsForUser(room, user) {
+    for (const peer of getPeersOf(pendingCallInvitations, room, user)) {
+        deleteInvitationsBetween(room, user, peer);
+        // 'leave' ends whatever call the recipient is in, so never send it to a busy user
+        if (!hasActiveSignalingPairFor(room, peer)) notifyLeave(room, user, peer);
+    }
+}
+
+function notifyLeave(room, user, peer) {
+    const peerSocket = users.get(roomKey(room, peer));
+    if (peerSocket) sendMsgTo(peerSocket, { type: 'leave', name: user });
+}
+
+// Users paired with the given one in a list of room + user + user keys
+function getPeersOf(keys, room, user) {
+    const peers = new Set();
+    for (const key of keys) {
+        const [keyRoom, a, b] = key.split('\u001f');
+        if (keyRoom === room && (a === user || b === user)) peers.add(a === user ? b : a);
+    }
+    return peers;
 }
 
 function hasActiveSignalingPairFor(room, user) {
@@ -1546,15 +1604,6 @@ function hasActiveSignalingPairFor(room, user) {
         }
     }
     return false;
-}
-
-function clearPairEntriesFor(entries, room, user) {
-    const prefix = `${room}\u001f`;
-    for (const key of entries.keys()) {
-        if (key.startsWith(prefix) && key.split('\u001f').slice(1).includes(user)) {
-            entries.delete(key);
-        }
-    }
 }
 
 // Resolve the client IP for a Socket.IO connection. When running behind a
