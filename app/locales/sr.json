@@ -108,7 +108,6 @@
         "screenShareNotSupported": "Deljenje ekrana nije podržano u ovom pregledaču",
         "screenShareStartFailed": "Pokretanje deljenja ekrana nije uspelo",
         "screenShareStopFailed": "Zaustavljanje deljenja ekrana nije uspelo",
-        "noOriginalStreamAvailable": "Nema dostupnog originalnog strima",
         "swapCameraFailed": "Promena kamere nije uspela",
         "noVideoTrackInStream": "Nema video trake u strimu",
         "noAudioTrackInStream": "Nema audio trake u strimu",

@@ -108,7 +108,6 @@
         "screenShareNotSupported": "Демонстрация экрана не поддерживается в этом браузере",
         "screenShareStartFailed": "Не удалось начать демонстрацию экрана",
         "screenShareStopFailed": "Не удалось остановить демонстрацию экрана",
-        "noOriginalStreamAvailable": "Оригинальный поток недоступен",
         "swapCameraFailed": "Не удалось переключить камеру",
         "noVideoTrackInStream": "В потоке нет видеодорожки",
         "noAudioTrackInStream": "В потоке нет аудиодорожки",

@@ -324,18 +324,33 @@
 
             <!-- Remote video container (video from the other user) -->
             <div id="remoteVideoContainer">
-                <!-- Local video container (your video) -->
-                <div id="localVideoContainer">
-                    <video id="localVideo"></video>
-                    <span id="localUsername"></span>
+                <!-- Tiles: when nobody shares, the remote camera leaves them and fills the main area -->
+                <div id="videoTiles">
+                    <!-- Local video container (your video) -->
+                    <div id="localVideoContainer">
+                        <video id="localVideo"></video>
+                        <span id="localUsername"></span>
+                    </div>
+                    <!-- Camera of the other user -->
+                    <div id="remoteCameraContainer">
+                        <video id="remoteVideo"></video>
+                        <span id="remoteUsername" class="hide"></span>
+                        <i
+                            id="remoteAudioDisabled"
+                            class="fas fa-microphone-slash color-red"
+                            title="Microphone disabled"
+                            data-i18n-title="messages.microphoneDisabled"
+                        ></i>
+                    </div>
+                    <!-- Preview of the screen you are sharing -->
+                    <div id="localScreenContainer">
+                        <video id="localScreen" class="screen-share" autoplay muted playsinline></video>
+                        <i class="fas fa-desktop"></i>
+                    </div>
                 </div>
-                <div id="streamStatusContainer">
-                    <i id="remoteAudioDisabled" class="fas fa-microphone color-red hide"></i>
-                    <i id="remoteVideoDisabled" class="fas fa-video color-red hide"></i>
-                </div>
-                <video id="remoteVideo"></video>
+                <!-- Screen shared by the other user -->
+                <video id="remoteScreen" class="screen-share" autoplay muted playsinline></video>
                 <audio id="remoteAudio" autoplay></audio>
-                <span id="remoteUsername" class="hide"></span>
             </div>
 
             <div class="row justify-content-center room-controls">

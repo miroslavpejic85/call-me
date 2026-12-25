@@ -108,7 +108,6 @@
         "screenShareNotSupported": "このブラウザでは画面共有がサポートされていません",
         "screenShareStartFailed": "画面共有の開始に失敗しました",
         "screenShareStopFailed": "画面共有の停止に失敗しました",
-        "noOriginalStreamAvailable": "元のストリームが利用できません",
         "swapCameraFailed": "カメラの切り替えに失敗しました。",
         "noVideoTrackInStream": "ストリームにビデオトラックがありません。",
         "noAudioTrackInStream": "ストリームにオーディオトラックがありません。",

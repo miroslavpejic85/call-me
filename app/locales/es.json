@@ -108,7 +108,6 @@
         "screenShareNotSupported": "Compartir pantalla no está soportado en este navegador",
         "screenShareStartFailed": "No se pudo iniciar el uso compartido de pantalla",
         "screenShareStopFailed": "No se pudo detener el uso compartido de pantalla",
-        "noOriginalStreamAvailable": "No hay ningún flujo original disponible",
         "swapCameraFailed": "No se pudo cambiar la cámara",
         "noVideoTrackInStream": "No hay pista de vídeo disponible en el flujo",
         "noAudioTrackInStream": "No hay pista de audio disponible en el flujo",

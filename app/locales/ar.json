@@ -108,7 +108,6 @@
         "screenShareNotSupported": "مشاركة الشاشة غير مدعومة في هذا المتصفح",
         "screenShareStartFailed": "فشل بدء مشاركة الشاشة",
         "screenShareStopFailed": "فشل إيقاف مشاركة الشاشة",
-        "noOriginalStreamAvailable": "لا يوجد بث أصلي متاح",
         "swapCameraFailed": "فشل تبديل الكاميرا",
         "noVideoTrackInStream": "لا توجد مسار فيديو متاح في البث",
         "noAudioTrackInStream": "لا توجد مسار صوت متاح في البث",

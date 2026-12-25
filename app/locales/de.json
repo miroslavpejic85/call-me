@@ -108,7 +108,6 @@
         "screenShareNotSupported": "Bildschirmfreigabe wird in diesem Browser nicht unterstützt",
         "screenShareStartFailed": "Start der Bildschirmfreigabe fehlgeschlagen",
         "screenShareStopFailed": "Beenden der Bildschirmfreigabe fehlgeschlagen",
-        "noOriginalStreamAvailable": "Kein ursprünglicher Stream verfügbar",
         "swapCameraFailed": "Kamerawechsel fehlgeschlagen",
         "noVideoTrackInStream": "Keine Videospur im Stream verfügbar",
         "noAudioTrackInStream": "Keine Audiospur im Stream verfügbar",

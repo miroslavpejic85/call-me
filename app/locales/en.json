@@ -112,7 +112,6 @@
         "screenShareNotSupported": "Screen sharing not supported in this browser",
         "screenShareStartFailed": "Failed to start screen sharing",
         "screenShareStopFailed": "Failed to stop screen sharing",
-        "noOriginalStreamAvailable": "No original stream available",
         "swapCameraFailed": "Failed to swap the camera",
         "noVideoTrackInStream": "No video track available in the stream",
         "noAudioTrackInStream": "No audio track available in the stream",

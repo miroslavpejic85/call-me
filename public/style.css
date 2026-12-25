@@ -813,9 +813,7 @@ video {
 }
 
 /* Screen sharing specific video styling */
-video.screen-share,
-#localVideo.screen-share,
-#remoteVideo.screen-share {
+video.screen-share {
     object-fit: contain !important; /* Show entire screen content without cropping */
     background: #000 !important; /* Black background for letterboxing */
 }
@@ -906,25 +904,47 @@ video::-webkit-media-controls {
     opacity: 0.8;
 }
 
-/* Modern Local Video Container */
-#localVideoContainer {
-    z-index: 100;
+/* Tiles over the main area: a row in portrait, a column otherwise */
+#videoTiles {
     position: absolute;
-    top: 20px;
-    left: 20px;
-    width: 220px;
-    height: 165px;
+    inset: 0;
+    z-index: 1;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: var(--tile-inset);
+}
+
+#localVideoContainer,
+#localScreenContainer,
+.remote-screen-active #remoteCameraContainer {
+    position: relative;
+    z-index: 100;
+    flex: 0 1 auto;
+    width: var(--tile-width);
+    height: var(--tile-height);
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.24);
     overflow: hidden;
+    background: #10151d;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+/* Modern Local Video Container */
+#localVideoContainer {
+    display: flex;
+    flex-direction: column;
     background: var(--glass-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
     transition: all var(--transition-base);
     cursor: pointer;
+}
+
+/* Hidden by the user: leave no gap between the tiles */
+#localVideoContainer.hide {
+    position: absolute;
 }
 
 #localVideoContainer:hover {
@@ -957,12 +977,6 @@ video::-webkit-media-controls {
     border-radius: 0 0 calc(var(--border-radius) - 2px) calc(var(--border-radius) - 2px);
     position: relative;
     z-index: 101; /* Ensure local video element is above remote video */
-}
-
-/* Override for screen sharing */
-#localVideo.screen-share {
-    object-fit: contain !important;
-    background: #000 !important;
 }
 
 /* Modern Username Labels - */
@@ -1048,6 +1062,9 @@ video::-webkit-media-controls {
 
 /* Remote Video Container */
 #remoteVideoContainer {
+    --tile-inset: 20px;
+    --tile-width: 220px;
+    --tile-height: 165px;
     position: relative;
     width: 100%;
     height: 100%;
@@ -1087,34 +1104,136 @@ video::-webkit-media-controls {
     transition: opacity var(--transition-base);
 }
 
-/* Override for screen sharing */
-#remoteVideo.screen-share {
-    object-fit: contain !important;
-    background: #000 !important;
+#remoteCameraContainer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
 }
 
-#streamStatusContainer {
-    z-index: 2;
-    display: inline-flex;
+#localScreenContainer:not(.active),
+#remoteScreen {
+    display: none;
+}
+
+#localScreen {
+    height: 100%;
+}
+
+#localScreenContainer i {
     position: absolute;
-    text-align: center;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    top: 14px;
-    left: 14px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    border-radius: 8px;
+    left: 8px;
+    bottom: 8px;
+    font-size: 0.8rem;
     color: #fff;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+
+/* The other user shares the screen: it takes the main area, next to the tiles instead of below them */
+#remoteVideoContainer.remote-screen-active {
+    align-items: stretch;
+}
+
+.remote-screen-active #videoTiles {
+    position: relative;
+    flex: none;
+}
+
+.remote-screen-active #remoteScreen {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 11px;
+}
+
+.remote-screen-active #remoteCameraContainer {
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.remote-screen-active #remoteVideo {
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 0;
+}
+
+/* Same header bar as the local tile */
+.remote-screen-active #remoteUsername {
+    order: -1;
+    flex: 0 0 auto;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    padding: 5px 10px;
+    text-align: center;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+@media (orientation: portrait) {
+    #videoTiles {
+        flex-direction: row;
+    }
+
+    #remoteVideoContainer.remote-screen-active {
+        flex-direction: column;
+    }
+}
+
+/* Muted microphone of the other user, also visible above their camera off overlay */
+#remoteAudioDisabled {
+    display: none;
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 6;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    border-radius: 8px;
     background: rgba(20, 26, 35, 0.88);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
 }
 
-#streamStatusContainer:has(.hide:first-child):has(.hide:last-child) {
-    display: none;
+#remoteAudioDisabled.show {
+    display: block;
+}
+
+.remote-screen-active #remoteAudioDisabled {
+    right: 6px;
+    bottom: 6px;
+    padding: 5px 6px;
+    font-size: 0.7rem;
+}
+
+/* Phones in landscape: small tiles, with the session time below them instead of over the shared screen */
+@media (max-height: 480px) and (orientation: landscape) {
+    #remoteVideoContainer.remote-screen-active {
+        --tile-width: 100px;
+        --tile-height: 75px;
+        --tile-inset: 8px;
+    }
+
+    #roomPage:has(.remote-screen-active) #sessionTime {
+        top: auto;
+        right: auto;
+        bottom: 96px;
+        left: 24px;
+        gap: 4px;
+        width: 100px;
+        padding: 5px 4px;
+        font-size: 0.7rem;
+        white-space: nowrap;
+    }
+}
+
+/* Small tile: don't cover the text of the camera off overlay */
+.remote-screen-active #remoteCameraContainer:has(> .camera-off-overlay.show) #remoteAudioDisabled {
+    top: 6px;
+    bottom: auto;
 }
 
 #roomPage > .room-controls {
@@ -1200,12 +1319,10 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
 /* Hide Local Video on Mobile */
 @media (max-width: 768px) {
-    #localVideoContainer {
-        width: 120px;
-        height: 90px;
-        top: 10px;
-        left: 10px;
-        z-index: 100 !important; /* Ensure local video stays on top on mobile */
+    #remoteVideoContainer {
+        --tile-width: 120px;
+        --tile-height: 90px;
+        --tile-inset: 10px;
     }
 
     #localVideoContainer:hover {
@@ -1223,7 +1340,8 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
         max-width: calc(100% - 12px);
     }
 
-    #localUsername {
+    #localUsername,
+    .remote-screen-active #remoteUsername {
         padding: 3px 6px;
     }
 
@@ -1270,10 +1388,9 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
 /* Tablet responsive */
 @media (min-width: 769px) and (max-width: 1024px) {
-    #localVideoContainer {
-        width: 160px;
-        height: 120px;
-        z-index: 100 !important; /* Ensure local video stays on top on tablet */
+    #remoteVideoContainer {
+        --tile-width: 160px;
+        --tile-height: 120px;
     }
 
     /* Responsive camera off overlay for tablet */
@@ -1290,19 +1407,17 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
 /* Desktop responsive */
 @media (min-width: 1025px) {
-    #localVideoContainer {
-        width: 200px;
-        height: 150px;
-        z-index: 100 !important; /* Ensure local video stays on top on desktop */
+    #remoteVideoContainer {
+        --tile-width: 200px;
+        --tile-height: 150px;
     }
 }
 
 /* Large screens */
 @media (min-width: 1440px) {
-    #localVideoContainer {
-        width: 240px;
-        height: 180px;
-        z-index: 100 !important; /* Ensure local video stays on top on large screens */
+    #remoteVideoContainer {
+        --tile-width: 240px;
+        --tile-height: 180px;
     }
 
     /* Responsive camera off overlay for large screens */
@@ -1319,12 +1434,10 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
 /* Landscape orientation for mobile */
 @media (max-width: 768px) and (orientation: landscape) {
-    #localVideoContainer {
-        width: 100px;
-        height: 75px;
-        top: 8px;
-        left: 8px;
-        z-index: 100 !important; /* Ensure local video stays on top in landscape */
+    #remoteVideoContainer {
+        --tile-width: 100px;
+        --tile-height: 75px;
+        --tile-inset: 8px;
     }
 
     /* Responsive camera off overlay for mobile landscape */
@@ -1341,12 +1454,10 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
 /* Very small screens */
 @media (max-width: 480px) {
-    #localVideoContainer {
-        width: 100px;
-        height: 75px;
-        top: 8px;
-        z-index: 100 !important; /* Ensure local video stays on top on small screens */
-        left: 8px;
+    #remoteVideoContainer {
+        --tile-width: 100px;
+        --tile-height: 75px;
+        --tile-inset: 8px;
     }
 
     #localUsername,
@@ -1360,7 +1471,8 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
         max-width: calc(100% - 8px);
     }
 
-    #localUsername {
+    #localUsername,
+    .remote-screen-active #remoteUsername {
         padding: 3px 6px;
     }
 
@@ -3087,7 +3199,7 @@ body.has-room-bg #remoteVideoContainer {
     border-color: rgba(255, 255, 255, 0.18);
 }
 
-body.has-room-bg #remoteVideoContainer > .camera-off-overlay {
+body.has-room-bg #remoteCameraContainer > .camera-off-overlay {
     background: rgba(8, 12, 18, 0.55);
 }
 
@@ -3669,7 +3781,7 @@ textarea:focus-visible {
 /*
 z-index:
     - 1. remoteVideo
-    - 2. streamStatusContainer
+    - 2. remoteAudioDisabled
     - 3. localVideoContainer
     - 4. sessionTime
     - 5. userSidebar

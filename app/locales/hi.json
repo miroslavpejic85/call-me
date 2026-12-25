@@ -108,7 +108,6 @@
         "screenShareNotSupported": "इस ब्राउज़र में स्क्रीन शेयरिंग समर्थित नहीं है",
         "screenShareStartFailed": "स्क्रीन शेयरिंग शुरू करने में विफल",
         "screenShareStopFailed": "स्क्रीन शेयरिंग रोकने में विफल",
-        "noOriginalStreamAvailable": "कोई मूल स्ट्रीम उपलब्ध नहीं है",
         "swapCameraFailed": "कैमरा बदलने में विफल।",
         "noVideoTrackInStream": "स्ट्रीम में कोई वीडियो ट्रैक उपलब्ध नहीं है।",
         "noAudioTrackInStream": "स्ट्रीम में कोई ऑडियो ट्रैक उपलब्ध नहीं है।",

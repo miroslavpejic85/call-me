@@ -108,7 +108,6 @@
         "screenShareNotSupported": "此浏览器不支持共享屏幕",
         "screenShareStartFailed": "无法开始共享屏幕",
         "screenShareStopFailed": "无法停止共享屏幕",
-        "noOriginalStreamAvailable": "没有可用的原始流",
         "swapCameraFailed": "切换摄像头失败。",
         "noVideoTrackInStream": "流中没有可用的视频轨道。",
         "noAudioTrackInStream": "流中没有可用的音频轨道。",
