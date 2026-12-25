@@ -1941,6 +1941,17 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     }
 }
 
+/* Both users share the screen: the three tiles fill the row, up to a width that suits a portrait camera */
+@media (max-width: 768px) and (orientation: portrait) {
+    .remote-screen-active
+        #videoTiles:has(#localScreenContainer.active):not(:has(#localVideoContainer.hide))
+        > :is(#localVideoContainer, #localScreenContainer, #remoteCameraContainer) {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 132px;
+    }
+}
+
 /* Little height: the name and the session time go to the sides of the controls */
 @media (max-height: 480px) and (orientation: landscape) {
     #remoteVideoContainer {
