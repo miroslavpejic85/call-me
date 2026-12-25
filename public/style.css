@@ -171,11 +171,13 @@ button {
 
 /* Session Time - Modern Design */
 #sessionTime {
-    z-index: 4;
+    z-index: 100;
     display: none; /* toggled to inline-flex by JS */
     position: absolute;
-    top: 20px;
-    right: 20px;
+    top: var(--tile-inset);
+    right: var(--tile-inset);
+    flex: none;
+    font-variant-numeric: tabular-nums; /* Constant width while counting */
     padding: 8px 16px;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
@@ -1174,9 +1176,21 @@ video::-webkit-media-controls {
     box-shadow: none;
 }
 
+/* The session time takes the free end of the tiles, so it never covers the shared screen */
+.remote-screen-active #sessionTime {
+    position: static;
+    width: var(--tile-width);
+    margin-top: auto;
+}
+
 @media (orientation: portrait) {
     #videoTiles {
         flex-direction: row;
+    }
+
+    .remote-screen-active #sessionTime {
+        width: auto;
+        margin: 0 0 0 auto;
     }
 
     #remoteVideoContainer.remote-screen-active {
@@ -1209,7 +1223,7 @@ video::-webkit-media-controls {
     font-size: 0.7rem;
 }
 
-/* Phones in landscape: small tiles, with the session time below them instead of over the shared screen */
+/* Phones in landscape: small tiles, leaving room for the session time below them */
 @media (max-height: 480px) and (orientation: landscape) {
     #remoteVideoContainer.remote-screen-active {
         --tile-width: 100px;
@@ -1217,16 +1231,9 @@ video::-webkit-media-controls {
         --tile-inset: 8px;
     }
 
-    #roomPage:has(.remote-screen-active) #sessionTime {
-        top: auto;
-        right: auto;
-        bottom: 96px;
-        left: 24px;
-        gap: 4px;
-        width: 100px;
-        padding: 5px 4px;
+    .remote-screen-active #sessionTime {
+        padding: 4px 8px;
         font-size: 0.7rem;
-        white-space: nowrap;
     }
 }
 
@@ -1306,11 +1313,6 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
         transition: left var(--transition-slow);
     }
 
-    #sessionTime {
-        right: calc(var(--sidebar-offset) + 20px);
-        transition: right var(--transition-slow);
-    }
-
     .calling-overlay,
     .incoming-call-overlay {
         right: var(--sidebar-offset);
@@ -1358,8 +1360,6 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
     /* Mobile Session Time */
     #sessionTime {
-        top: 10px;
-        right: 10px;
         padding: 6px 12px;
         font-size: 0.75rem;
         border-radius: 16px;
@@ -1484,8 +1484,6 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
     /* Very Small Screen Session Time */
     #sessionTime {
-        top: 8px;
-        right: 8px;
         padding: 4px 8px;
         font-size: 0.7rem;
         border-radius: 14px;
@@ -3783,7 +3781,7 @@ z-index:
     - 1. remoteVideo
     - 2. remoteAudioDisabled
     - 3. localVideoContainer
-    - 4. sessionTime
+    - 4. sessionTime (same level as localVideoContainer)
     - 5. userSidebar
     - 6. file-transfer-status
     - 7. SweetAlert2
