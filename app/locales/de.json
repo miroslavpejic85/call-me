@@ -10,6 +10,7 @@
         "camera": "Kamera",
         "microphone": "Mikrofon",
         "enterUsername": "Bitte geben Sie Ihren Anzeigenamen ein",
+        "usernameInUse": "Dieser Name wird bereits verwendet. Bitte wählen Sie einen anderen.",
         "subtitle": "Sofortige Videoanrufe. Keine Anmeldung nötig.",
         "roomFullTitle": "Der Raum ist voll",
         "roomFullMessage": "Dieser Raum hat sein Limit von __limit__ Teilnehmenden erreicht. Versuchen Sie es später erneut oder wählen Sie einen anderen Raum.",

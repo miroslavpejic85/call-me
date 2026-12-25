@@ -993,7 +993,12 @@ function handleConnection(socket) {
         const key = roomKey(room, name);
 
         if (users.has(key)) {
-            sendMsgTo(socket, { type: 'signIn', success: false, message: 'Username already in use' });
+            sendMsgTo(socket, {
+                type: 'signIn',
+                success: false,
+                reason: 'usernameInUse',
+                message: 'Username already in use',
+            });
             return;
         }
 

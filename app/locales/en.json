@@ -10,6 +10,7 @@
         "camera": "Camera",
         "microphone": "Microphone",
         "enterUsername": "Please enter your display name",
+        "usernameInUse": "This name is already in use. Please choose another one.",
         "enterRoom": "Please enter a room name",
         "subtitle": "Instant Video Calls. No signup needed.",
         "roomFullTitle": "Room is full",

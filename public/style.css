@@ -1576,6 +1576,21 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     box-shadow: var(--focus-ring);
 }
 
+#usernameIn[aria-invalid='true'] {
+    border-color: var(--danger-color);
+}
+
+#usernameIn[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+}
+
+.field-error {
+    margin: 6px 0 0;
+    color: #f87171;
+    font-size: var(--font-size-sm);
+    text-align: left;
+}
+
 /* Modern Custom Button with Interactions */
 .btn-custom {
     height: var(--btn-size);

@@ -10,6 +10,7 @@
         "camera": "カメラ",
         "microphone": "マイク",
         "enterUsername": "表示名を入力してください",
+        "usernameInUse": "この名前はすでに使用されています。別の名前を選んでください。",
         "subtitle": "即時ビデオ通話。登録不要。",
         "roomFullTitle": "ルームは満員です",
         "roomFullMessage": "このルームは参加者数の上限（__limit__人）に達しました。後でもう一度試すか、別のルームを選択してください。",

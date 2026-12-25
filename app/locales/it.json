@@ -10,6 +10,7 @@
         "camera": "Fotocamera",
         "microphone": "Microfono",
         "enterUsername": "Inserisci il tuo nome visualizzato",
+        "usernameInUse": "Questo nome è già in uso. Scegline un altro.",
         "subtitle": "Videochiamate istantanee. Nessuna registrazione necessaria.",
         "roomFullTitle": "La stanza è piena",
         "roomFullMessage": "Questa stanza ha raggiunto il limite di __limit__ partecipanti. Riprova più tardi o scegli un'altra stanza.",

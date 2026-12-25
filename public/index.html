@@ -154,6 +154,7 @@
                                         type="text"
                                         placeholder="Choose a display name"
                                         data-i18n-placeholder="signIn.username"
+                                        aria-describedby="usernameError"
                                         required
                                     />
                                     <button
@@ -173,6 +174,15 @@
                                         <i class="fas fa-random"></i>
                                     </button>
                                 </div>
+                                <p
+                                    id="usernameError"
+                                    class="field-error"
+                                    role="alert"
+                                    data-i18n="signIn.usernameInUse"
+                                    hidden
+                                >
+                                    This name is already in use. Please choose another one.
+                                </p>
                             </div>
                             <div id="roomField" class="mb-3 room-field">
                                 <label for="roomIn" data-i18n="signIn.room">Room name (default Public)</label>

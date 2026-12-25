@@ -10,6 +10,7 @@
         "camera": "摄像头",
         "microphone": "麦克风",
         "enterUsername": "请输入您的显示名称",
+        "usernameInUse": "该名称已被使用，请选择其他名称。",
         "subtitle": "即时视频通话。无需注册。",
         "roomFullTitle": "房间已满",
         "roomFullMessage": "此房间已达到 __limit__ 人的上限。请稍后再试或选择其他房间。",

@@ -10,6 +10,7 @@
         "camera": "Caméra",
         "microphone": "Microphone",
         "enterUsername": "Veuillez entrer votre nom d'affichage",
+        "usernameInUse": "Ce nom est déjà utilisé. Veuillez en choisir un autre.",
         "subtitle": "Appels vidéo instantanés. Aucune inscription nécessaire.",
         "roomFullTitle": "La salle est pleine",
         "roomFullMessage": "Cette salle a atteint sa limite de __limit__ participants. Réessayez plus tard ou choisissez une autre salle.",

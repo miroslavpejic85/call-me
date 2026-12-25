@@ -36,6 +36,7 @@ const aboutDiv = document.getElementById('aboutDiv');
 const aboutLink = document.getElementById('aboutLink');
 const signInPage = document.getElementById('signInPage');
 const usernameIn = document.getElementById('usernameIn');
+const usernameError = document.getElementById('usernameError');
 const roomIn = document.getElementById('roomIn');
 const roomField = document.getElementById('roomField');
 const signInBtn = document.getElementById('signInBtn');
@@ -156,6 +157,7 @@ let screenStream = null; // Shared screen with its optional audio, null when not
 
 // User list state
 let userSignedIn = false;
+let autoCallTimer = null; // Pending call to start once signed in
 let allConnectedUsers = [];
 let filteredUsers = [];
 let selectedUser = null;
@@ -836,8 +838,10 @@ async function handleDirectJoin() {
         handleSignInClick();
 
         if (call) {
+            // Keep the target at hand in case the sign-in has to be retried
+            if (directCallInput) directCallInput.value = call;
             // Call user if call is provided
-            setTimeout(() => {
+            autoCallTimer = setTimeout(() => {
                 handleUserClickToCall(call);
             }, 3000);
         }
@@ -1012,10 +1016,16 @@ function handleListeners() {
     enableTouchZoom(remoteScreenContainer, remoteScreen, () => toggleElementFullScreen(remoteScreenContainer));
     localScreen.addEventListener('click', toggleFullScreen);
     usernameIn.addEventListener('keyup', (e) => handleKeyUp(e, handleSignInClick));
-    usernameIn.addEventListener('input', () => usernameIn.classList.remove('is-generated'));
+    usernameIn.addEventListener('input', () => {
+        usernameIn.classList.remove('is-generated');
+        showUsernameError(false);
+    });
     if (roomIn) {
         roomIn.addEventListener('keyup', (e) => handleKeyUp(e, handleSignInClick));
-        roomIn.addEventListener('input', () => roomIn.classList.remove('is-generated'));
+        roomIn.addEventListener('input', () => {
+            roomIn.classList.remove('is-generated');
+            showUsernameError(false);
+        });
     }
     document.getElementById('randomUsernameBtn').addEventListener('click', handleRandomUsername);
     document.getElementById('copyUsernameBtn').addEventListener('click', handleCopyUsername);
@@ -1193,8 +1203,15 @@ function handleKeyUp(e, callback) {
     }
 }
 
+// Show or clear the "name already in use" error under the username field
+function showUsernameError(show) {
+    usernameError.hidden = !show;
+    usernameIn.setAttribute('aria-invalid', String(show));
+}
+
 // Handle sign-in button click
 function handleSignInClick() {
+    showUsernameError(false);
     userName = usernameIn.value.trim();
     roomName = roomIn ? roomIn.value.trim() : '';
     if (userName.length > 0) {
@@ -1222,6 +1239,7 @@ function handleDirectCallClick() {
         if (directCallInput) directCallInput.focus();
         return;
     }
+    showUsernameError(false);
     // Store call target for after sign-in
     userName = myName;
     roomName = roomIn ? roomIn.value.trim() : '';
@@ -1233,12 +1251,14 @@ function handleDirectCallClick() {
         room: roomName,
     });
     // After sign-in completes, auto-call the target user
+    clearInterval(autoCallTimer);
     const waitForSignIn = setInterval(() => {
         if (userSignedIn) {
             clearInterval(waitForSignIn);
             setTimeout(() => handleUserClickToCall(callTarget), 1500);
         }
     }, 200);
+    autoCallTimer = waitForSignIn;
     // Safety timeout to avoid infinite loop
     setTimeout(() => clearInterval(waitForSignIn), 15000);
 }
@@ -1427,6 +1447,7 @@ function handleRandomUsername() {
     const noun = nouns[Math.floor(Math.random() * nouns.length)];
     const num = Math.floor(Math.random() * 1000);
     usernameIn.classList.remove('is-generated');
+    showUsernameError(false);
     pulseGenerateBtn(document.getElementById('randomUsernameBtn'));
     scrambleTextInto(usernameIn, `${adj}${noun}${num}`, {
         duration: 420,
@@ -1454,6 +1475,7 @@ async function handleCopyUsername() {
 function handleRandomRoom() {
     if (!roomIn) return;
     roomIn.classList.remove('is-generated');
+    showUsernameError(false);
     pulseGenerateBtn(document.getElementById('randomRoomBtn'));
     scrambleTextInto(roomIn, crypto.randomUUID(), {
         duration: 620,
@@ -2082,6 +2104,14 @@ async function handleSignIn(data) {
                 hideClass: { popup: 'animate__animated animate__fadeOutUp' },
             });
             window.location.assign(roomFull.url || '/');
+            return;
+        }
+        if (reason === 'usernameInUse') {
+            // Stay on the form, without calling anyone until the user signs in again
+            clearInterval(autoCallTimer);
+            showUsernameError(true);
+            usernameIn.focus();
+            usernameIn.select();
             return;
         }
         handleError(message);

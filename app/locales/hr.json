@@ -10,6 +10,7 @@
         "camera": "Kamera",
         "microphone": "Mikrofon",
         "enterUsername": "Molimo unesite svoje ime za prikaz",
+        "usernameInUse": "Ovo ime se već koristi. Molimo odaberite drugo.",
         "subtitle": "Trenutni video pozivi. Bez registracije.",
         "roomFullTitle": "Soba je puna",
         "roomFullMessage": "Ova je soba dosegnula ograničenje od __limit__ sudionika. Pokušajte ponovno kasnije ili odaberite drugu sobu.",
