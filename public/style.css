@@ -902,7 +902,7 @@ video::-webkit-media-controls {
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 4px;
-    color: var(--primary-color);
+    color: var(--primary-light);
 }
 
 .camera-off-overlay .status {
@@ -986,9 +986,14 @@ video::-webkit-media-controls {
     z-index: 101; /* Ensure local video element is above remote video */
 }
 
-/* Modern Username Labels - */
-#remoteUsername {
+/* Name of the other user, preceded by the muted microphone when it applies */
+#remoteLabel {
     position: absolute;
+    bottom: 14px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     color: #fff;
     background: var(--glass-bg-strong);
     padding: 7px 11px;
@@ -997,16 +1002,36 @@ video::-webkit-media-controls {
     border-radius: 8px;
     border: 1px solid var(--glass-border);
     z-index: 102;
-    transition: all var(--transition-base);
-    max-width: calc(100% - 16px);
+    max-width: calc(100% - 28px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Nothing to tell: no call, or camera off (the name is on the overlay) and microphone on */
+#remoteLabel:not(:has(#remoteUsername:not(.hide), #remoteAudioDisabled.show)) {
+    display: none;
+}
+
+#remoteUsername {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    font-family: inherit;
-    box-shadow: var(--shadow-sm);
+}
+
+#remoteUsername.hide {
+    display: none;
+}
+
+#remoteAudioDisabled {
+    display: none;
+    flex: none;
+    color: #f87171;
+}
+
+#remoteAudioDisabled.show {
+    display: block;
 }
 
 /* Local username as a header bar on top of the video (does not overlap the stream) */
@@ -1034,26 +1059,7 @@ video::-webkit-media-controls {
     font-family: inherit;
 }
 
-#remoteUsername {
-    bottom: 14px;
-    left: 14px;
-}
-
-#remoteUsername:hover {
-    background: rgba(20, 26, 35, 0.96);
-}
-
-#localUsername::before {
-    content: '';
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--success-color);
-    margin-right: 4px;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
-}
-
+#localUsername::before,
 #remoteUsername::before {
     content: '';
     display: inline-block;
@@ -1061,8 +1067,13 @@ video::-webkit-media-controls {
     height: 7px;
     border-radius: 50%;
     background: var(--success-color);
-    margin-right: 4px;
+    margin-right: 6px;
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+/* The muted microphone takes the place of the dot */
+#remoteAudioDisabled.show + #remoteUsername::before {
+    display: none;
 }
 
 /* Remote Video Container */
@@ -1174,18 +1185,29 @@ video::-webkit-media-controls {
 }
 
 /* Same header bar as the local tile */
-.remote-screen-active #remoteUsername {
+.remote-screen-active #remoteLabel {
     order: -1;
     flex: 0 0 auto;
     position: relative;
     inset: auto;
+    justify-content: center;
     width: 100%;
     max-width: none;
     padding: 5px 10px;
-    text-align: center;
     border-width: 0 0 1px;
     border-radius: 0;
     box-shadow: none;
+}
+
+/* The name stays in the bar when the camera is off, instead of moving to the overlay */
+.remote-screen-active #remoteUsername.hide {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+}
+
+.remote-screen-active #remoteCameraContainer > .camera-off-overlay .username {
+    display: none;
 }
 
 /* The session time takes the free end of the tiles, so it never covers the shared screen */
@@ -1207,62 +1229,6 @@ video::-webkit-media-controls {
 
     #remoteVideoContainer.remote-screen-active {
         flex-direction: column;
-    }
-}
-
-/* Muted microphone of the other user, also visible above their camera off overlay */
-#remoteAudioDisabled {
-    display: none;
-    position: absolute;
-    right: 14px;
-    bottom: 14px;
-    z-index: 6;
-    padding: 8px 10px;
-    font-size: 0.9rem;
-    border-radius: 8px;
-    background: rgba(20, 26, 35, 0.88);
-    border: 1px solid var(--glass-border);
-}
-
-#remoteAudioDisabled.show {
-    display: block;
-}
-
-/* On the tile it takes the place of the dot in the name bar */
-.remote-screen-active #remoteAudioDisabled {
-    inset: 10px auto auto 8px;
-    z-index: 103;
-    padding: 0;
-    font-size: 0.75rem;
-    background: none;
-    border: none;
-}
-
-.remote-screen-active #remoteCameraContainer:has(#remoteAudioDisabled.show) #remoteUsername {
-    padding-left: 26px;
-}
-
-.remote-screen-active #remoteCameraContainer:has(#remoteAudioDisabled.show) #remoteUsername::before {
-    display: none;
-}
-
-@media (max-width: 768px) {
-    .remote-screen-active #remoteAudioDisabled {
-        top: 6px;
-    }
-}
-
-/* Phones in landscape: small tiles, leaving room for the session time below them */
-@media (max-height: 480px) and (orientation: landscape) {
-    #remoteVideoContainer.remote-screen-active {
-        --tile-width: 100px;
-        --tile-height: 75px;
-        --tile-inset: 8px;
-    }
-
-    .remote-screen-active #sessionTime {
-        padding: 4px 8px;
-        font-size: 0.7rem;
     }
 }
 
@@ -1309,6 +1275,15 @@ video::-webkit-media-controls {
     display: none;
 }
 
+/* Muted and camera off: crossed out icons, not only a different color */
+#audioBtn.btn-danger i::before {
+    content: '\f131';
+}
+
+#videoBtn.btn-danger i::before {
+    content: '\f4e2';
+}
+
 #roomPage > .room-controls #leaveBtn {
     width: calc(var(--btn-size) + 16px);
 }
@@ -1342,61 +1317,7 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     }
 }
 
-/* Hide Local Video on Mobile */
 @media (max-width: 768px) {
-    #remoteVideoContainer {
-        --tile-width: 120px;
-        --tile-height: 90px;
-        --tile-inset: 10px;
-    }
-
-    #localVideoContainer:hover {
-        transform: scale(1.02);
-    }
-
-    #localUsername,
-    #remoteUsername {
-        font-size: 0.7rem;
-    }
-
-    #remoteUsername {
-        padding: 5px 7px;
-        border-radius: 7px;
-        max-width: calc(100% - 12px);
-    }
-
-    #localUsername,
-    .remote-screen-active #remoteUsername {
-        padding: 3px 6px;
-    }
-
-    #remoteUsername {
-        bottom: 8px;
-        left: 8px;
-    }
-
-    #localUsername::before,
-    #remoteUsername::before {
-        font-size: 0.7rem;
-        margin-right: 2px;
-    }
-
-    /* Mobile Session Time */
-    #sessionTime {
-        padding: 6px 12px;
-        font-size: 0.75rem;
-        border-radius: 16px;
-        min-width: 70px;
-    }
-
-    #sessionTime::before {
-        font-size: 0.8rem;
-    }
-
-    #remoteVideoContainer {
-        height: 100%;
-    }
-
     /* Responsive camera off overlay for mobile */
     .camera-off-overlay img {
         width: 32px !important;
@@ -1457,12 +1378,6 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
 /* Landscape orientation for mobile */
 @media (max-width: 768px) and (orientation: landscape) {
-    #remoteVideoContainer {
-        --tile-width: 100px;
-        --tile-height: 75px;
-        --tile-inset: 8px;
-    }
-
     /* Responsive camera off overlay for mobile landscape */
     .camera-off-overlay img {
         width: 24px !important;
@@ -1477,46 +1392,6 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
 /* Very small screens */
 @media (max-width: 480px) {
-    #remoteVideoContainer {
-        --tile-width: 100px;
-        --tile-height: 75px;
-        --tile-inset: 8px;
-    }
-
-    #localUsername,
-    #remoteUsername {
-        font-size: 0.65rem;
-    }
-
-    #remoteUsername {
-        padding: 3px 6px;
-        border-radius: 10px;
-        max-width: calc(100% - 8px);
-    }
-
-    #localUsername,
-    .remote-screen-active #remoteUsername {
-        padding: 3px 6px;
-    }
-
-    #localUsername::before,
-    #remoteUsername::before {
-        font-size: 0.6rem;
-        margin-right: 1px;
-    }
-
-    /* Very Small Screen Session Time */
-    #sessionTime {
-        padding: 4px 8px;
-        font-size: 0.7rem;
-        border-radius: 14px;
-        min-width: 60px;
-    }
-
-    #sessionTime::before {
-        font-size: 0.7rem;
-    }
-
     /* Responsive camera off overlay for very small screens */
     .camera-off-overlay img {
         width: 28px !important;
@@ -1858,17 +1733,13 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     }
 
     /* Room main controls: keep them reachable and prevent wrapping */
-    #roomPage {
-        padding-bottom: calc(var(--btn-size-mobile) + 28px + env(safe-area-inset-bottom, 0px));
-    }
-
     #roomPage > .row.justify-content-center {
         position: fixed;
         left: 50%;
         right: auto;
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         margin: 0;
-        padding: 0 10px;
+        padding: 6px 10px;
         z-index: 110;
         justify-content: center;
         flex-wrap: nowrap;
@@ -1914,33 +1785,170 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
         font-size: 15px;
     }
 
-    #roomPage {
-        padding-bottom: calc(var(--btn-size-mobile) + 24px + env(safe-area-inset-bottom, 0px));
-    }
-
     #roomPage > .row.justify-content-center {
         bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
 }
 
-/* Small phones in landscape (short height): keep controls compact */
-@media (max-width: 768px) and (max-height: 480px) and (orientation: landscape) {
+/* Phones in landscape (short height): keep controls compact */
+@media (max-height: 480px) and (orientation: landscape) {
     :root {
+        --btn-size: 44px;
         --btn-size-mobile: 44px;
     }
 
     .btn-custom i {
-        font-size: 14px;
-    }
-
-    #roomPage {
-        padding-bottom: calc(var(--btn-size-mobile) + 18px + env(safe-area-inset-bottom, 0px));
+        font-size: 16px;
     }
 
     #roomPage > .row.justify-content-center {
-        padding: 0 8px;
-        gap: 8px;
+        padding: 5px 7px;
+        gap: 6px;
         bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #roomPage > .room-controls #leaveBtn {
+        width: 56px;
+    }
+}
+
+/* Call on phones: the video fills the screen and the controls float over it. The name and the
+   session time share one line at the bottom, away from the faces. */
+@media (max-width: 768px), (max-height: 480px) and (orientation: landscape) {
+    #roomPage {
+        padding: 0;
+    }
+
+    #remoteVideoContainer {
+        --tile-inset: 10px;
+        --tile-width: 88px;
+        --tile-height: 112px;
+        /* Bottom of the name and session time: right above the controls */
+        --status-bottom: calc(var(--btn-size-mobile) + 36px + env(safe-area-inset-bottom, 0px));
+        --status-height: 28px;
+        /* Kept free below a shared screen, so nothing covers it */
+        --screen-bottom: calc(var(--status-bottom) + var(--status-height) + 8px);
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    #remoteVideo,
+    .remote-screen-active #remoteScreenContainer,
+    #remoteCameraContainer > .camera-off-overlay {
+        border-radius: 0;
+    }
+
+    #remoteCameraContainer > .camera-off-overlay {
+        border: none;
+    }
+
+    #remoteLabel,
+    #sessionTime,
+    .remote-screen-active #sessionTime {
+        bottom: var(--status-bottom);
+        height: var(--status-height);
+        padding: 0 10px;
+        font-size: var(--font-size-xs);
+        border-radius: 14px;
+        pointer-events: none; /* Taps go to the video */
+    }
+
+    #remoteLabel {
+        left: var(--tile-inset);
+        gap: 6px;
+        max-width: calc(50% - 57px); /* Up to the session time */
+    }
+
+    #sessionTime,
+    .remote-screen-active #sessionTime {
+        position: absolute;
+        top: auto;
+        right: auto;
+        left: 50%;
+        width: auto;
+        margin: 0;
+        transform: translateX(-50%);
+    }
+
+    #sessionTime::before {
+        display: none;
+    }
+
+    /* You know who you are: leave the whole tile to the video */
+    #localUsername,
+    #localVideoContainer > .camera-off-overlay .username {
+        display: none;
+    }
+
+    #localVideo {
+        border-radius: 0;
+    }
+
+    .remote-screen-active #videoTiles {
+        position: static; /* The session time is placed in the whole call area */
+    }
+
+    #remoteVideoContainer.remote-screen-active {
+        --tile-height: 96px;
+        padding-bottom: var(--screen-bottom);
+    }
+
+    /* On the tile, the name lies over the bottom of the video */
+    .remote-screen-active #remoteLabel {
+        position: absolute;
+        inset: auto 0 0;
+        gap: 4px;
+        height: auto;
+        padding: 12px 6px 4px;
+        font-size: 11px;
+        border: none;
+        border-radius: 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    /* Without a shared screen the overlay has the whole call area, not a tile */
+    #remoteVideoContainer:not(.remote-screen-active) #remoteCameraContainer > .camera-off-overlay img {
+        width: 56px !important;
+        height: 56px !important;
+        margin-bottom: 10px !important;
+    }
+
+    #remoteVideoContainer:not(.remote-screen-active) #remoteCameraContainer > .camera-off-overlay .username {
+        padding: 0 20px;
+        font-size: var(--font-size-lg) !important;
+    }
+
+    #remoteVideoContainer:not(.remote-screen-active) #remoteCameraContainer > .camera-off-overlay .status {
+        font-size: var(--font-size-sm) !important;
+    }
+}
+
+/* Little height: the name and the session time go to the sides of the controls */
+@media (max-height: 480px) and (orientation: landscape) {
+    #remoteVideoContainer {
+        --tile-width: 120px;
+        --tile-height: 90px;
+        --status-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+        --screen-bottom: calc(var(--btn-size-mobile) + 28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #remoteVideoContainer.remote-screen-active {
+        --tile-width: 100px;
+        --tile-height: 75px;
+    }
+
+    #remoteLabel {
+        max-width: calc(50% - 204px); /* Up to the controls */
+    }
+
+    #sessionTime,
+    .remote-screen-active #sessionTime {
+        right: var(--tile-inset);
+        left: auto;
+        transform: none;
     }
 }
 
@@ -3566,9 +3574,6 @@ body.has-room-bg #remoteCameraContainer > .camera-off-overlay {
 }
 
 /* For Firefox */
-.color-red {
-    color: red !important;
-}
 
 /*--------------------------------------------------------------
 # Pulse Effect
@@ -3802,7 +3807,7 @@ textarea:focus-visible {
 /*
 z-index:
     - 1. remoteVideo
-    - 2. remoteAudioDisabled
+    - 2. remoteLabel
     - 3. localVideoContainer
     - 4. sessionTime (same level as localVideoContainer)
     - 5. userSidebar

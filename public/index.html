@@ -331,13 +331,17 @@
                     <!-- Camera of the other user -->
                     <div id="remoteCameraContainer">
                         <video id="remoteVideo"></video>
-                        <span id="remoteUsername" class="hide"></span>
-                        <i
-                            id="remoteAudioDisabled"
-                            class="fas fa-microphone-slash color-red"
-                            title="Microphone disabled"
-                            data-i18n-title="messages.microphoneDisabled"
-                        ></i>
+                        <!-- Name of the other user, preceded by their microphone status -->
+                        <div id="remoteLabel">
+                            <i
+                                id="remoteAudioDisabled"
+                                class="fas fa-microphone-slash"
+                                role="img"
+                                title="Microphone disabled"
+                                data-i18n-title="messages.microphoneDisabled"
+                            ></i>
+                            <span id="remoteUsername" class="hide"></span>
+                        </div>
                     </div>
                     <!-- Preview of the screen you are sharing -->
                     <div id="localScreenContainer">
