@@ -1013,11 +1013,11 @@ function handleListeners() {
     localVideoContainer.addEventListener('click', toggleFullScreen);
     remoteVideo.addEventListener('click', toggleFullScreen);
     // The container goes full screen, so that the screen can be zoomed there too
-    enableTouchZoom(remoteScreenContainer, enableWheelZoom(remoteScreen), () =>
+    enableTouchZoom(remoteScreenContainer, enableMouseZoom(remoteScreen), () =>
         toggleElementFullScreen(remoteScreenContainer)
     );
     localScreen.addEventListener('click', toggleFullScreen);
-    [localVideo, remoteVideo, localScreen].forEach(enableWheelZoom);
+    [localVideo, remoteVideo, localScreen].forEach(enableMouseZoom);
     usernameIn.addEventListener('keyup', (e) => handleKeyUp(e, handleSignInClick));
     usernameIn.addEventListener('input', () => {
         usernameIn.classList.remove('is-generated');
@@ -1950,6 +1950,7 @@ function createVideoZoom(video) {
         video.style.transition = animate ? 'translate 0.2s, scale 0.2s' : '';
         video.style.translate = scale > 1 ? `${x}px ${y}px` : '';
         video.style.scale = scale > 1 ? scale : '';
+        video.classList.toggle('zoomed', scale > 1);
     }
 
     function reset() {
@@ -1958,6 +1959,7 @@ function createVideoZoom(video) {
         video.style.transition = '';
         video.style.translate = '';
         video.style.scale = '';
+        video.classList.remove('zoomed');
     }
 
     // Position of the pointer in the video box, as if it was not zoomed
@@ -1979,10 +1981,13 @@ function createVideoZoom(video) {
     return { zoom, getPoint, getScale: () => scale };
 }
 
-// Zoom a video at the mouse position with the wheel
-function enableWheelZoom(video) {
+// Zoom a video at the mouse position with the wheel, and drag it to move around when zoomed
+function enableMouseZoom(video) {
     const WHEEL_FACTOR = 1.1;
+    const DRAG_MOVE_PX = 4;
     const videoZoom = createVideoZoom(video);
+    let dragPoint = null; // Last position while the button is down
+    let isDragged = false;
 
     video.addEventListener(
         'wheel',
@@ -1994,6 +1999,34 @@ function enableWheelZoom(video) {
             videoZoom.zoom(e.deltaY < 0 ? scale * WHEEL_FACTOR : scale / WHEEL_FACTOR, videoZoom.getPoint(e));
         },
         { passive: false }
+    );
+
+    video.addEventListener('pointerdown', (e) => {
+        isDragged = false;
+        if (e.pointerType !== 'mouse' || e.button !== 0 || videoZoom.getScale() === 1) return;
+        dragPoint = videoZoom.getPoint(e);
+        video.setPointerCapture(e.pointerId); // Keep dragging outside of the video
+    });
+
+    video.addEventListener('pointermove', (e) => {
+        if (!dragPoint) return;
+        const point = videoZoom.getPoint(e);
+        if (!isDragged && Math.hypot(point.x - dragPoint.x, point.y - dragPoint.y) < DRAG_MOVE_PX) return;
+        isDragged = true;
+        videoZoom.zoom(videoZoom.getScale(), dragPoint, point);
+        dragPoint = point;
+    });
+
+    video.addEventListener('lostpointercapture', () => (dragPoint = null));
+
+    // The end of a drag is not a click: do not toggle the full screen
+    video.addEventListener(
+        'click',
+        (e) => {
+            if (isDragged) e.stopPropagation();
+            isDragged = false;
+        },
+        { capture: true }
     );
 
     return videoZoom;

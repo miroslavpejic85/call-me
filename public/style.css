@@ -814,6 +814,15 @@ video {
     max-width: 100%;
 }
 
+/* Zoomed with the mouse wheel: it can be dragged */
+video.zoomed {
+    cursor: grab;
+}
+
+video.zoomed:active {
+    cursor: grabbing;
+}
+
 /* Screen sharing specific video styling */
 video.screen-share {
     object-fit: contain !important; /* Show entire screen content without cropping */
