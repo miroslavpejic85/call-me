@@ -54,6 +54,16 @@
         "callTimeout": "__username__ から応答がありません",
         "usersOnline": "__count__ 人のユーザーがオンライン"
     },
+    "invite": {
+        "title": "ルームの準備ができました",
+        "action": "メンバーを招待",
+        "hint": "または、通話したい相手にこのリンクを共有してください",
+        "copyLink": "リンクをコピー",
+        "qrCode": "QRコード",
+        "qrHint": "スマートフォンでスキャンして参加",
+        "qrFailed": "QRコードを作成できませんでした",
+        "close": "閉じる"
+    },
     "controls": {
         "microphone": "マイク",
         "camera": "カメラ",
@@ -61,7 +71,6 @@
         "endCall": "通話終了",
         "settings": "設定",
         "fullscreen": "全画面",
-        "shareRoom": "ルームを共有",
         "toggleHideMe": "自分を表示/非表示",
         "toggleAudio": "音声を切り替え",
         "toggleVideo": "映像を切り替え",

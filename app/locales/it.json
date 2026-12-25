@@ -54,6 +54,16 @@
         "callTimeout": "Nessuna risposta da __username__",
         "usersOnline": "__count__ utente/i online"
     },
+    "invite": {
+        "title": "La tua stanza è pronta",
+        "action": "Invita persone",
+        "hint": "Oppure condividi questo link con le persone che vuoi chiamare",
+        "copyLink": "Copia link",
+        "qrCode": "Codice QR",
+        "qrHint": "Scansiona con il telefono per entrare",
+        "qrFailed": "Impossibile creare il codice QR",
+        "close": "Chiudi"
+    },
     "controls": {
         "microphone": "Microfono",
         "camera": "Fotocamera",
@@ -61,7 +71,6 @@
         "endCall": "Termina Chiamata",
         "settings": "Impostazioni",
         "fullscreen": "Schermo Intero",
-        "shareRoom": "Condividi stanza",
         "toggleHideMe": "Mostra/Nascondi me",
         "toggleAudio": "Attiva/Disattiva audio",
         "toggleVideo": "Attiva/Disattiva video",

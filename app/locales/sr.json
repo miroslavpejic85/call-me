@@ -54,6 +54,16 @@
         "callTimeout": "Nema odgovora od __username__",
         "usersOnline": "__count__ korisnik(a) na mreži"
     },
+    "invite": {
+        "title": "Vaša soba je spremna",
+        "action": "Pozovi osobe",
+        "hint": "Ili podelite ovaj link sa osobama koje želite da pozovete",
+        "copyLink": "Kopiraj link",
+        "qrCode": "QR kod",
+        "qrHint": "Skenirajte telefonom da se pridružite",
+        "qrFailed": "QR kod nije moguće napraviti",
+        "close": "Zatvori"
+    },
     "controls": {
         "microphone": "Mikrofon",
         "camera": "Kamera",
@@ -61,7 +71,6 @@
         "endCall": "Završi poziv",
         "settings": "Podešavanja",
         "fullscreen": "Ceo ekran",
-        "shareRoom": "Podeli sobu",
         "toggleHideMe": "Prikaži/sakrij mene",
         "toggleAudio": "Uključi/isključi zvuk",
         "toggleVideo": "Uključi/isključi video",

@@ -369,16 +369,18 @@
             </div>
 
             <div class="row justify-content-center room-controls">
-                <!-- Button share Room -->
+                <!-- Button to toggle the invite card -->
                 <button
                     id="shareRoomBtn"
                     class="btn btn-custom btn-primary btn-m"
                     data-toggle="tooltip"
                     data-placement="top"
-                    title="Share room"
-                    data-i18n-title="controls.shareRoom"
+                    title="Invite people"
+                    data-i18n-title="invite.action"
+                    aria-controls="shareCard"
+                    aria-expanded="false"
                 >
-                    <i class="fas fa-share-nodes"></i>
+                    <i class="fas fa-user-plus"></i>
                 </button>
 
                 <!-- Button to toggle audio stream -->
@@ -450,6 +452,56 @@
                     <i class="fas fa-phone-slash red"></i>
                 </button>
             </div>
+
+            <!-- Invite card: share the room link or its QR code -->
+            <section id="shareCard" class="share-card" aria-labelledby="shareCardTitle" hidden>
+                <header class="share-card-header">
+                    <h2 id="shareCardTitle" data-i18n="invite.title">Your room is ready</h2>
+                    <button
+                        id="shareCardCloseBtn"
+                        class="share-card-icon-btn"
+                        type="button"
+                        title="Close"
+                        data-i18n-title="invite.close"
+                    >
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </header>
+                <button id="shareCardInviteBtn" class="share-card-invite" type="button">
+                    <i class="fas fa-user-plus" aria-hidden="true"></i>
+                    <span data-i18n="invite.action">Invite people</span>
+                </button>
+                <p class="share-card-text" data-i18n="invite.hint">
+                    Or share this link with the people you want to call
+                </p>
+                <div class="share-card-link">
+                    <span id="shareCardUrl"></span>
+                    <button
+                        id="shareCardCopyBtn"
+                        class="share-card-icon-btn"
+                        type="button"
+                        title="Copy link"
+                        data-i18n-title="invite.copyLink"
+                    >
+                        <i class="fas fa-copy" aria-hidden="true"></i>
+                    </button>
+                    <button
+                        id="shareCardQrBtn"
+                        class="share-card-icon-btn"
+                        type="button"
+                        title="QR code"
+                        data-i18n-title="invite.qrCode"
+                        aria-controls="shareCardQr"
+                        aria-expanded="false"
+                    >
+                        <i class="fas fa-qrcode" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <figure id="shareCardQr" class="share-card-qr" hidden>
+                    <canvas id="shareCardQrCanvas" aria-hidden="true"></canvas>
+                    <figcaption data-i18n="invite.qrHint">Scan with your phone to join</figcaption>
+                </figure>
+            </section>
         </div>
 
         <!-- Sidebar with tabs for users and chat -->
@@ -797,6 +849,9 @@
 
         <!-- Include Emoji Mart for emoji picker -->
         <script defer src="https://cdn.jsdelivr.net/npm/emoji-mart@5/dist/browser.js"></script>
+
+        <!-- Include QRious for the room QR code -->
+        <script defer src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
 
         <!-- Include Toastify JS file -->
         <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js@1"></script>

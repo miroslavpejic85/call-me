@@ -54,6 +54,16 @@
         "callTimeout": "Keine Antwort von __username__",
         "usersOnline": "__count__ Benutzer online"
     },
+    "invite": {
+        "title": "Dein Raum ist bereit",
+        "action": "Personen einladen",
+        "hint": "Oder teile diesen Link mit den Personen, die du anrufen möchtest",
+        "copyLink": "Link kopieren",
+        "qrCode": "QR-Code",
+        "qrHint": "Zum Beitreten mit dem Handy scannen",
+        "qrFailed": "QR-Code konnte nicht erstellt werden",
+        "close": "Schließen"
+    },
     "controls": {
         "microphone": "Mikrofon",
         "camera": "Kamera",
@@ -61,7 +71,6 @@
         "endCall": "Anruf Beenden",
         "settings": "Einstellungen",
         "fullscreen": "Vollbild",
-        "shareRoom": "Raum teilen",
         "toggleHideMe": "Mich ein-/ausblenden",
         "toggleAudio": "Audio umschalten",
         "toggleVideo": "Video umschalten",

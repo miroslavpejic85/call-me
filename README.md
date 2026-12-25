@@ -47,6 +47,7 @@ href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 - `End-to-End Encryption` for secure and private communications.
 - `Join` with a username or enter a name to `Call now`.
 - `Join a room` (e.g. `Support`, `Reception`) to group users, everyone in the same room can see and call each other (defaults to `Public`).
+- `Invite people to your room` with a link or a QR code to scan from the phone.
 - `Set your preferred language`.
 - `Initiate video calls` by clicking the call button next to a recipient’s username.
 - `Switch between cameras, microphones, and speakers` during a call.

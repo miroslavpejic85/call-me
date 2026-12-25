@@ -54,6 +54,16 @@
         "callTimeout": "لا يوجد رد من __username__",
         "usersOnline": "__count__ مستخدم(ين) متصل"
     },
+    "invite": {
+        "title": "غرفتك جاهزة",
+        "action": "دعوة أشخاص",
+        "hint": "أو شارك هذا الرابط مع الأشخاص الذين تريد الاتصال بهم",
+        "copyLink": "نسخ الرابط",
+        "qrCode": "رمز QR",
+        "qrHint": "امسح الرمز بهاتفك للانضمام",
+        "qrFailed": "تعذر إنشاء رمز QR",
+        "close": "إغلاق"
+    },
     "controls": {
         "microphone": "الميكروفون",
         "camera": "الكاميرا",
@@ -61,7 +71,6 @@
         "endCall": "إنهاء المكالمة",
         "settings": "الإعدادات",
         "fullscreen": "ملء الشاشة",
-        "shareRoom": "مشاركة الغرفة",
         "toggleHideMe": "إظهار/إخفاء نفسي",
         "toggleAudio": "تبديل الصوت",
         "toggleVideo": "تبديل الفيديو",

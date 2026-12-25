@@ -7,7 +7,7 @@
  * @link    Live demo: https://cme.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/cme/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.8.30
+ * @version 1.8.31
  */
 
 // This user agent
@@ -82,6 +82,14 @@ const audioOutputSelect = document.getElementById('audioOutputSelect');
 const testDevicesBtn = document.getElementById('testDevicesBtn');
 const refreshDevicesBtn = document.getElementById('refreshDevicesBtn');
 const shareRoomBtn = document.getElementById('shareRoomBtn');
+const shareCard = document.getElementById('shareCard');
+const shareCardUrl = document.getElementById('shareCardUrl');
+const shareCardCloseBtn = document.getElementById('shareCardCloseBtn');
+const shareCardInviteBtn = document.getElementById('shareCardInviteBtn');
+const shareCardCopyBtn = document.getElementById('shareCardCopyBtn');
+const shareCardQrBtn = document.getElementById('shareCardQrBtn');
+const shareCardQr = document.getElementById('shareCardQr');
+const shareCardQrCanvas = document.getElementById('shareCardQrCanvas');
 const hideLocalVideoToggle = document.getElementById('hideLocalVideoToggle');
 const swapCameraBtn = document.getElementById('swapCameraBtn');
 const videoBtn = document.getElementById('videoBtn');
@@ -1015,8 +1023,13 @@ async function handleEnumerateDevices() {
 // Handle Listeners
 function handleListeners() {
     signInBtn.addEventListener('click', handleSignInClick);
-    shareRoomBtn.addEventListener('click', async () => {
-        await handleShareRoomClick();
+    shareRoomBtn.addEventListener('click', () => toggleShareCard(shareCard.hidden));
+    shareCardCloseBtn.addEventListener('click', closeShareCard);
+    shareCardInviteBtn.addEventListener('click', handleInviteClick);
+    shareCardCopyBtn.addEventListener('click', handleShareCardCopy);
+    shareCardQrBtn.addEventListener('click', () => toggleShareCardQr(shareCardQr.hidden));
+    shareCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeShareCard();
     });
     hideLocalVideoToggle.addEventListener('change', toggleLocalVideo);
     videoBtn.addEventListener('click', handleVideoClick);
@@ -1366,26 +1379,76 @@ function handleCallTimeout() {
     }
 }
 
-// Share Room click handler
-async function handleShareRoomClick() {
-    const shareUrl = new URL(window.location.origin);
-    if (roomName) {
-        shareUrl.searchParams.set('room', roomName);
+// Link that opens the home page with the current room prefilled
+function getRoomUrl() {
+    const url = new URL(window.location.origin);
+    if (roomName) url.searchParams.set('room', roomName);
+    return url.toString();
+}
+
+// Show or hide the invite card above the room controls
+function toggleShareCard(show) {
+    if (show) {
+        const roomUrl = getRoomUrl();
+        shareCardUrl.textContent = roomUrl.replace(/^https?:\/\//, '');
+        shareCardUrl.title = roomUrl;
+        toggleShareCardQr(false);
     }
-    const roomUrl = shareUrl.toString();
-    if (navigator.share) {
+    shareCard.hidden = !show;
+    shareRoomBtn.setAttribute('aria-expanded', String(show));
+}
+
+// Close the invite card from within, giving the focus back to the button that opens it
+function closeShareCard() {
+    toggleShareCard(false);
+    shareRoomBtn.focus({ preventScroll: true });
+}
+
+function toggleShareCardQr(show) {
+    if (show) {
         try {
-            await navigator.share({
-                title: document.title,
-                text: t('messages.shareRoomText'),
-                url: roomUrl,
-            });
+            new QRious({ element: shareCardQrCanvas, value: getRoomUrl(), size: 512 });
         } catch (error) {
-            await copyToClipboard(roomUrl, false);
+            // The library may be blocked or unreachable: the link is still there to share
+            handleError(t('invite.qrFailed'), error);
+            return;
         }
-    } else {
-        await copyToClipboard(roomUrl);
     }
+    shareCardQr.hidden = !show;
+    shareCardQrBtn.setAttribute('aria-expanded', String(show));
+    if (show) shareCardQr.scrollIntoView({ block: 'nearest' });
+}
+
+// Alone in the room: suggest inviting someone, unless a call is about to start or the app is embedded
+function suggestInvite() {
+    const isCalling = autoCallTimer !== null || connectedUser || pendingUser || incomingCallData;
+    const isEmbedded = window.self !== window.top;
+    if (allConnectedUsers.length === 0 && !isCalling && !isEmbedded) toggleShareCard(true);
+}
+
+// Invite with the system share sheet where available, otherwise copy the link
+async function handleInviteClick() {
+    const roomUrl = getRoomUrl();
+    if (!navigator.share) {
+        await copyToClipboard(roomUrl);
+        return;
+    }
+    try {
+        await navigator.share({
+            title: document.title,
+            text: t('messages.shareRoomText'),
+            url: roomUrl,
+        });
+    } catch (error) {
+        if (error.name !== 'AbortError') await copyToClipboard(roomUrl);
+    }
+}
+
+async function handleShareCardCopy() {
+    if (!(await copyToClipboard(getRoomUrl()))) return;
+    const icon = shareCardCopyBtn.querySelector('i');
+    icon.classList.replace('fa-copy', 'fa-check');
+    setTimeout(() => icon.classList.replace('fa-check', 'fa-copy'), 1500);
 }
 
 // Pick a decoy glyph that keeps the same visual shape as the final character
@@ -1528,15 +1591,15 @@ async function handleCopyRoomName() {
     }
 }
 
-// Copy text to clipboard
-async function copyToClipboard(text, showError = true) {
+// Copy text to clipboard, returns whether it was copied
+async function copyToClipboard(text) {
     try {
         await navigator.clipboard.writeText(text);
         toast(t('messages.roomCopied', { text }), 'success', 'top', 3000);
+        return true;
     } catch (error) {
-        showError
-            ? handleError(t('errors.copyToClipboardFailed'), error.message)
-            : console.error('Failed to copy to clipboard', error);
+        handleError(t('errors.copyToClipboardFailed'), error.message);
+        return false;
     }
 }
 
@@ -2326,6 +2389,8 @@ async function handleSignIn(data) {
         if (pushEnabled) {
             initPushNotificationToggle();
         }
+
+        suggestInvite();
     }
 }
 
@@ -2445,6 +2510,7 @@ function initializeConnection({ isAnswerer = false } = {}) {
         }
 
         startSessionTime();
+        toggleShareCard(false);
         renderUserList(); // Update UI to show hang-up button
 
         console.log('Remote stream set to video element');

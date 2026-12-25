@@ -54,6 +54,16 @@
         "callTimeout": "__username__ 没有应答",
         "usersOnline": "__count__ 个用户在线"
     },
+    "invite": {
+        "title": "您的房间已准备就绪",
+        "action": "邀请他人",
+        "hint": "或将此链接分享给您想通话的人",
+        "copyLink": "复制链接",
+        "qrCode": "二维码",
+        "qrHint": "用手机扫码加入",
+        "qrFailed": "无法生成二维码",
+        "close": "关闭"
+    },
     "controls": {
         "microphone": "麦克风",
         "camera": "摄像头",
@@ -61,7 +71,6 @@
         "endCall": "结束通话",
         "settings": "设置",
         "fullscreen": "全屏",
-        "shareRoom": "分享房间",
         "toggleHideMe": "隐藏/显示我",
         "toggleAudio": "切换音频",
         "toggleVideo": "切换视频",

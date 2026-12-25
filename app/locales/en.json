@@ -57,6 +57,16 @@
         "connecting": "Connecting...",
         "usersOnline": "__count__ user(s) online"
     },
+    "invite": {
+        "title": "Your room is ready",
+        "action": "Invite people",
+        "hint": "Or share this link with the people you want to call",
+        "copyLink": "Copy link",
+        "qrCode": "QR code",
+        "qrHint": "Scan with your phone to join",
+        "qrFailed": "Could not create the QR code",
+        "close": "Close"
+    },
     "controls": {
         "microphone": "Microphone",
         "camera": "Camera",
@@ -64,7 +74,6 @@
         "endCall": "End Call",
         "settings": "Settings",
         "fullscreen": "Fullscreen",
-        "shareRoom": "Share room",
         "toggleHideMe": "Toggle hide me",
         "toggleAudio": "Toggle audio",
         "toggleVideo": "Toggle video",
