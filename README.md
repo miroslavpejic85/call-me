@@ -179,6 +179,11 @@ Join as `user1` without camera and microphone
 - [http://localhost:8000/join?user=user1&video=0&audio=0](http://localhost:8000/join?user=user1&video=0&audio=0) (dev)
 - [https://cme.mirotalk.com/join?user=user1&video=0&audio=0](https://cme.mirotalk.com/join?user=user1&video=0&audio=0) (prod)
 
+Let `user2` join the `Support` room and `call` the `user1` with voice only
+
+- [http://localhost:8000/join?user=user2&call=user1&room=Support&video=0](http://localhost:8000/join?user=user2&call=user1&room=Support&video=0) (dev)
+- [https://cme.mirotalk.com/join?user=user2&call=user1&room=Support&video=0](https://cme.mirotalk.com/join?user=user2&call=user1&room=Support&video=0) (prod)
+
 > **Note:** Use `1` to force a device on. Without these parameters, the last choice made on the sign-in page is used (both on by default).
 
 ### Rooms
