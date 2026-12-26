@@ -415,6 +415,7 @@ app.get('/join/', (req, res) => {
         // http://localhost:8000/join?room=Support
         // http://localhost:8000/join?user=user1
         // http://localhost:8000/join?user=user2&call=user1
+        // http://localhost:8000/join?user=user2&call=user1&video=0 (camera off, audio=0 for the mic)
         // http://localhost:8000/join?user=user1&password=123456789
         // http://localhost:8000/join?user=user2&call=user1&password=123456789
 

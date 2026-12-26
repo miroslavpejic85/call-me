@@ -7,7 +7,7 @@
  * @link    Live demo: https://cme.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/cme/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.8.32
+ * @version 1.8.33
  */
 
 // This user agent
@@ -197,6 +197,13 @@ let selectedDevices = {
     videoInput: null,
     audioInput: null,
     audioOutput: null,
+};
+
+// Camera/mic choice from the URL (?video=0&audio=0): true, false, or null when not specified.
+// A device set to false is not requested on join, only when the user turns it on.
+const joinMediaParams = {
+    video: getBooleanParam('video'),
+    audio: getBooleanParam('audio'),
 };
 
 // Variable to store the interval ID
@@ -550,19 +557,17 @@ function handleLocalStorage() {
         roomIn.value = localStorage.callMeRoom;
     }
 
-    // Restore media toggle states
-    if (localStorage.callMeJoinVideo !== undefined) {
-        joinVideoToggle.checked = localStorage.callMeJoinVideo === 'true';
-    }
-    if (localStorage.callMeJoinAudio !== undefined) {
-        joinAudioToggle.checked = localStorage.callMeJoinAudio === 'true';
-    }
+    // Restore media toggle states, unless set by the URL
+    joinVideoToggle.checked = joinMediaParams.video ?? localStorage.callMeJoinVideo !== 'false';
+    joinAudioToggle.checked = joinMediaParams.audio ?? localStorage.callMeJoinAudio !== 'false';
 
-    // Persist toggle changes
+    // Persist toggle changes, which also take over from the URL
     joinVideoToggle.addEventListener('change', () => {
+        joinMediaParams.video = null;
         localStorage.callMeJoinVideo = joinVideoToggle.checked;
     });
     joinAudioToggle.addEventListener('change', () => {
+        joinMediaParams.audio = null;
         localStorage.callMeJoinAudio = joinAudioToggle.checked;
     });
 
@@ -794,8 +799,14 @@ function resizeImageToDataUrl(file, maxDimension) {
 // Disable the sign-in camera/mic switches when the device is missing or permission is blocked
 async function syncJoinToggleAvailability() {
     const toggles = [
-        { el: joinVideoToggle, permission: 'camera', kind: 'videoinput', stored: 'callMeJoinVideo' },
-        { el: joinAudioToggle, permission: 'microphone', kind: 'audioinput', stored: 'callMeJoinAudio' },
+        { el: joinVideoToggle, permission: 'camera', kind: 'videoinput', stored: 'callMeJoinVideo', param: 'video' },
+        {
+            el: joinAudioToggle,
+            permission: 'microphone',
+            kind: 'audioinput',
+            stored: 'callMeJoinAudio',
+            param: 'audio',
+        },
     ];
 
     let devices = [];
@@ -805,13 +816,13 @@ async function syncJoinToggleAvailability() {
         console.warn('Could not enumerate devices for join toggles:', e);
     }
 
-    for (const { el, permission, kind, stored } of toggles) {
+    for (const { el, permission, kind, stored, param } of toggles) {
         const apply = (denied) => {
             // Some browsers list no devices before permission, so only trust a non-empty list
             const missing = devices.length > 0 && !devices.some((d) => d.kind === kind);
             const unavailable = denied || missing;
             el.disabled = unavailable;
-            el.checked = unavailable ? false : localStorage[stored] !== 'false';
+            el.checked = unavailable ? false : (joinMediaParams[param] ?? localStorage[stored] !== 'false');
         };
 
         apply(false);
@@ -824,6 +835,14 @@ async function syncJoinToggleAvailability() {
             // Permissions API for camera/microphone is not supported by every browser
         }
     }
+}
+
+// Read an on/off URL parameter: null when missing or not recognized
+function getBooleanParam(name) {
+    const value = new URLSearchParams(window.location.search).get(name)?.toLowerCase();
+    if (['1', 'true'].includes(value)) return true;
+    if (['0', 'false'].includes(value)) return false;
+    return null;
 }
 
 // Handle Room direct join
@@ -1697,6 +1716,8 @@ async function handleVideoClick() {
             // Send media status to server
             sendMediaStatusToServer();
             sendMsg({ type: 'remoteVideo', enabled: true });
+
+            if (!oldVideoTrack) await syncDevicesAfterFirstUse();
         } catch (error) {
             console.error('Failed to restart camera:', error);
             handleError(t('errors.cameraRestartFailed') || 'Failed to restart camera');
@@ -1705,7 +1726,15 @@ async function handleVideoClick() {
 }
 
 // Toggle audio stream
-function handleAudioClick() {
+async function handleAudioClick() {
+    // Not requested on join because of the URL: ask for the microphone now
+    if (!stream.getAudioTracks().length && joinMediaParams.audio === false) {
+        audioBtn.disabled = true;
+        await updateAudioStream();
+        audioBtn.disabled = false;
+        if (stream.getAudioTracks().length) await syncDevicesAfterFirstUse();
+    }
+
     const audioTrack = stream.getAudioTracks()[0];
     if (!audioTrack) return;
     audioTrack.enabled = !audioTrack.enabled;
@@ -1718,6 +1747,13 @@ function handleAudioClick() {
         type: 'remoteAudio',
         enabled: audioTrack.enabled,
     });
+}
+
+// Device names and the camera swap are only known once the browser has granted access
+async function syncDevicesAfterFirstUse() {
+    await handleEnumerateDevices();
+    await initializeDeviceSettings();
+    updateUIForAvailableDevices();
 }
 
 // Handle screen sharing toggle
@@ -2315,29 +2351,23 @@ async function handleSignIn(data) {
         let myStream = null;
         let lastError = null;
 
-        // Try to get media with progressive fallback
-        try {
-            // Try video + audio first
-            myStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-            console.log('Successfully obtained video + audio stream');
-        } catch (error) {
-            lastError = error;
-            console.warn('Video + audio failed, trying video only:', error.name);
+        // Try to get media with progressive fallback, leaving out what the URL turned off
+        const mediaAttempts = [
+            { video: true, audio: true },
+            { video: true, audio: false },
+            { video: false, audio: true },
+        ].filter(
+            ({ video, audio }) =>
+                !(video && joinMediaParams.video === false) && !(audio && joinMediaParams.audio === false)
+        );
+        for (const constraints of mediaAttempts) {
             try {
-                // Try video only
-                myStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-                console.log('Successfully obtained video-only stream');
-            } catch (error2) {
-                lastError = error2;
-                console.warn('Video only failed, trying audio only:', error2.name);
-                try {
-                    // Try audio only
-                    myStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
-                    console.log('Successfully obtained audio-only stream');
-                } catch (error3) {
-                    lastError = error3;
-                    console.error('All getUserMedia attempts failed:', error3.name);
-                }
+                myStream = await navigator.mediaDevices.getUserMedia(constraints);
+                console.log('Successfully obtained media stream', constraints);
+                break;
+            } catch (error) {
+                lastError = error;
+                console.warn('Failed to obtain media stream', constraints, error.name);
             }
         }
 
@@ -4582,13 +4612,24 @@ async function enumerateDevices() {
     }
 }
 
+// Check if we actually have camera access by checking the stream. A stopped track (readyState
+// 'ended') still counts, and so does a camera not requested yet because of the URL.
+function isCameraAvailable() {
+    const accessible = stream?.getVideoTracks().length > 0 || joinMediaParams.video === false;
+    return accessible && availableDevices.videoInputs.length > 0;
+}
+
+// Same for the microphone
+function isMicrophoneAvailable() {
+    if (stream?.getAudioTracks().length > 0) return true;
+    return joinMediaParams.audio === false && availableDevices.audioInputs.length > 0;
+}
+
 function populateDeviceSelects() {
     // Populate video select
     if (videoSelect) {
         videoSelect.innerHTML = '';
-        // Check if we actually have camera access by checking the stream
-        // A stopped track (readyState === 'ended') still counts — the device was available
-        const hasCamera = stream && stream.getVideoTracks().length > 0 && availableDevices.videoInputs.length > 0;
+        const hasCamera = isCameraAvailable();
 
         if (!hasCamera) {
             videoSelect.innerHTML = `<option value="">${t('settings.noCamerasFound')}</option>`;
@@ -4612,8 +4653,7 @@ function populateDeviceSelects() {
     // Populate audio input select
     if (audioSelect) {
         audioSelect.innerHTML = '';
-        // Check if we actually have microphone access by checking the stream
-        const hasMic = stream && stream.getAudioTracks().length > 0;
+        const hasMic = isMicrophoneAvailable();
 
         if (!hasMic) {
             audioSelect.innerHTML = `<option value="">${t('settings.noMicrophonesFound')}</option>`;
@@ -4655,9 +4695,8 @@ function populateDeviceSelects() {
 
 // Update UI elements based on available devices
 function updateUIForAvailableDevices() {
-    // A stopped track (readyState 'ended') still counts — the device was available at start
-    const hasCamera = stream && stream.getVideoTracks().length > 0 && availableDevices.videoInputs.length > 0;
-    const hasMic = stream && stream.getAudioTracks().length > 0;
+    const hasCamera = isCameraAvailable();
+    const hasMic = isMicrophoneAvailable();
 
     // Handle video button and local video
     if (!hasCamera) {
@@ -4707,7 +4746,10 @@ async function refreshDevices(showToast = true) {
         const hasLiveVideoTrack = stream && stream.getVideoTracks().some((t) => t.readyState === 'live');
         const hasLiveAudioTrack = stream && stream.getAudioTracks().some((t) => t.readyState === 'live');
 
-        if (!hasLiveVideoTrack && !hasLiveAudioTrack) {
+        // Don't prompt for devices the URL turned off: they are requested when the user turns them on
+        const skippedByUrl = joinMediaParams.video === false || joinMediaParams.audio === false;
+
+        if (!hasLiveVideoTrack && !hasLiveAudioTrack && !skippedByUrl) {
             // No live tracks — we need to request permission to enumerate labeled devices
             // Use audio-only to avoid turning on the camera LED
             try {

@@ -165,6 +165,22 @@ Lets the `user2 join` the room and initiate a `call` to the `user1`
 - [http://localhost:8000/join?user=user2&call=user1](http://localhost:8000/join?user=user2&call=user1) (dev)
 - [https://cme.mirotalk.com/join?user=user2&call=user1](https://cme.mirotalk.com/join?user=user2&call=user1) (prod)
 
+### Join without camera or microphone
+
+Add `video=0` and/or `audio=0` to join with the camera or the microphone off. The browser doesn't ask for permission to use a device that is off, and the user can still turn it on later from the room.
+
+Let `user2` join and `call` the `user1` with voice only
+
+- [http://localhost:8000/join?user=user2&call=user1&video=0](http://localhost:8000/join?user=user2&call=user1&video=0) (dev)
+- [https://cme.mirotalk.com/join?user=user2&call=user1&video=0](https://cme.mirotalk.com/join?user=user2&call=user1&video=0) (prod)
+
+Join as `user1` without camera and microphone
+
+- [http://localhost:8000/join?user=user1&video=0&audio=0](http://localhost:8000/join?user=user1&video=0&audio=0) (dev)
+- [https://cme.mirotalk.com/join?user=user1&video=0&audio=0](https://cme.mirotalk.com/join?user=user1&video=0&audio=0) (prod)
+
+> **Note:** Use `1` to force a device on. Without these parameters, the last choice made on the sign-in page is used (both on by default).
+
 ### Rooms
 
 By default everyone joins the same shared `Public` room. You can optionally add a `room` parameter to group users into separate rooms (e.g. `Support`, `Reception`). Users only see and can call others **in the same room**.
