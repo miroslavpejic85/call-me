@@ -1446,6 +1446,13 @@ video::-webkit-media-controls {
     }
 }
 
+/* Portrait phones: full width, with the same margin on both sides */
+@media (max-width: 480px) and (orientation: portrait) {
+    .share-card {
+        width: calc(100% - 24px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .share-card {
         animation: none;
