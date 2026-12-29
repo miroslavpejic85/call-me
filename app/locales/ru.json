@@ -17,7 +17,9 @@
         "roomFullAction": "Выбрать другую комнату",
         "directCallLabel": "Или позвоните кому-то напрямую",
         "directCallPlaceholder": "Введите имя для звонка",
-        "directCallButton": "Позвонить сейчас"
+        "directCallButton": "Позвонить сейчас",
+        "videoButton": "Видео",
+        "emailButton": "Эл. почта"
     },
     "room": {
         "sessionTime": "Время сессии",

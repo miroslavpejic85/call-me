@@ -17,7 +17,9 @@
         "roomFullAction": "选择其他房间",
         "directCallLabel": "或直接呼叫某人",
         "directCallPlaceholder": "输入要呼叫的名称",
-        "directCallButton": "立即通话"
+        "directCallButton": "立即通话",
+        "videoButton": "视频",
+        "emailButton": "邮件"
     },
     "room": {
         "sessionTime": "会话时长",

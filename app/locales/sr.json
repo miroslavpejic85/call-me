@@ -17,7 +17,9 @@
         "roomFullAction": "Izaberi drugu sobu",
         "directCallLabel": "Ili pozovite nekoga direktno",
         "directCallPlaceholder": "Unesite ime za poziv",
-        "directCallButton": "Pozovi odmah"
+        "directCallButton": "Pozovi odmah",
+        "videoButton": "Video",
+        "emailButton": "E-pošta"
     },
     "room": {
         "sessionTime": "Trajanje sesije",

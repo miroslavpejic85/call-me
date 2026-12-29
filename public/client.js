@@ -7,7 +7,7 @@
  * @link    Live demo: https://cme.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/cme/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.8.33
+ * @version 1.8.35
  */
 
 // This user agent
@@ -114,6 +114,9 @@ const localScreen = document.getElementById('localScreen');
 const remoteAudio = document.getElementById('remoteAudio');
 const directCallInput = document.getElementById('directCallInput');
 const directCallBtn = document.getElementById('directCallBtn');
+const callNowActions = document.getElementById('callNowActions');
+const callNowVideoBtn = document.getElementById('callNowVideoBtn');
+const callNowEmailBtn = document.getElementById('callNowEmailBtn');
 
 const callingOverlay = document.getElementById('callingOverlay');
 const callingAvatar = document.getElementById('callingAvatar');
@@ -135,6 +138,9 @@ const roomBackgroundRemoveBtn = document.getElementById('roomBackgroundRemoveBtn
 
 // Ensure app is defined, even if config.js is not loaded
 const app = window.myAppConfig || {};
+
+// { user, room, video, email } of the "Call Now" only home page, null when the full sign-in form is used
+const callNowTarget = getCallNowTarget();
 
 const SCRAMBLE_POOLS = {
     upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
@@ -319,6 +325,54 @@ function handleConfig() {
     const room = roomName || new URLSearchParams(window.location.search).get('room');
     applyBranding(room);
     applyAppSwitcherConfig();
+    applyCallNowConfig();
+}
+
+// Links with a user or a room keep the full form, so that the called user and invited people can join
+function getCallNowTarget() {
+    const { enable, user, room, video, email } = app.callNow || {};
+    if (enable !== true) return null;
+
+    const target = typeof user === 'string' ? user.trim() : '';
+    if (!target) {
+        console.warn('callNow is enabled without a user to call: showing the full sign-in form');
+        return null;
+    }
+
+    const usp = new URLSearchParams(window.location.search);
+    if (usp.get('user') || usp.get('room')) return null;
+
+    return {
+        user: target,
+        room: typeof room === 'string' ? room.trim() : '',
+        video: video === true,
+        email: typeof email === 'string' ? email.trim() : '',
+    };
+}
+
+// Reduce the sign-in form to the "Call Now" button
+function applyCallNowConfig() {
+    if (!callNowTarget) return;
+    const { user, video, email } = callNowTarget;
+    signInPage.classList.add('call-now-only');
+    signInPage.classList.toggle('call-now-video', video);
+    document.getElementById('setupTitle').textContent = t('room.callUser', { username: user });
+
+    callNowActions.hidden = !video && !email;
+    callNowVideoBtn.hidden = !video;
+    callNowEmailBtn.hidden = !email;
+    if (email) callNowEmailBtn.href = `mailto:${email}`;
+}
+
+// With the "Video" button, the clicked button chooses the camera instead of the hidden switches
+function handleCallNowClick(withVideo) {
+    if (callNowTarget?.video) {
+        joinMediaParams.video = withVideo;
+        joinMediaParams.audio = true;
+        joinVideoToggle.checked = withVideo && !joinVideoToggle.disabled;
+        joinAudioToggle.checked = !joinAudioToggle.disabled;
+    }
+    handleDirectCallClick();
 }
 
 function applyAppSwitcherConfig() {
@@ -546,15 +600,24 @@ function handleToolTip() {
     });
 }
 
+function getGuestName() {
+    return 'Guest' + Math.floor(Math.random() * 10000);
+}
+
 // Handle localStorage data
 function handleLocalStorage() {
-    usernameIn.value = localStorage.callMeUsername
-        ? localStorage.callMeUsername
-        : 'Guest' + Math.floor(Math.random() * 10000);
+    if (callNowTarget) {
+        // The fields are hidden: ignore the saved values, which the user could not see or change
+        usernameIn.value = getGuestName();
+        roomIn.value = callNowTarget.room;
+        directCallInput.value = callNowTarget.user;
+    } else {
+        usernameIn.value = localStorage.callMeUsername || getGuestName();
 
-    // Restore last used room name
-    if (roomIn && localStorage.callMeRoom) {
-        roomIn.value = localStorage.callMeRoom;
+        // Restore last used room name
+        if (roomIn && localStorage.callMeRoom) {
+            roomIn.value = localStorage.callMeRoom;
+        }
     }
 
     // Restore media toggle states, unless set by the URL
@@ -1097,7 +1160,8 @@ function handleListeners() {
     if (privateEmojiBtn) privateEmojiBtn.addEventListener('click', handlePrivateEmojiClick);
 
     // Direct call listeners
-    directCallBtn.addEventListener('click', handleDirectCallClick);
+    directCallBtn.addEventListener('click', () => handleCallNowClick(false));
+    callNowVideoBtn.addEventListener('click', () => handleCallNowClick(true));
     directCallInput.addEventListener('keyup', (e) => handleKeyUp(e, handleDirectCallClick));
     cancelCallBtn.addEventListener('click', handleCancelCall);
     document.addEventListener('keydown', handleCallingOverlayKeydown);
@@ -1292,8 +1356,10 @@ function handleDirectCallClick() {
     // Store call target for after sign-in
     userName = myName;
     roomName = roomIn ? roomIn.value.trim() : '';
-    localStorage.callMeUsername = myName;
-    localStorage.callMeRoom = roomName;
+    if (!callNowTarget) {
+        localStorage.callMeUsername = myName;
+        localStorage.callMeRoom = roomName;
+    }
     sendMsg({
         type: 'signIn',
         name: myName,
@@ -2300,6 +2366,12 @@ async function handleSignIn(data) {
         if (reason === 'usernameInUse' && !userSignedIn) {
             // Stay on the form, without calling anyone until the user signs in again
             clearInterval(autoCallTimer);
+            if (callNowTarget) {
+                // The name is generated and hidden, so pick another one instead of asking for it
+                usernameIn.value = getGuestName();
+                handleDirectCallClick();
+                return;
+            }
             showUsernameError(true);
             usernameIn.focus();
             usernameIn.select();

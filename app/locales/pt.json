@@ -17,7 +17,9 @@
         "roomFullAction": "Escolher outra sala",
         "directCallLabel": "Ou ligue para alguém diretamente",
         "directCallPlaceholder": "Digite um nome para ligar",
-        "directCallButton": "Ligar agora"
+        "directCallButton": "Ligar agora",
+        "videoButton": "Vídeo",
+        "emailButton": "E-mail"
     },
     "room": {
         "sessionTime": "Tempo da sessão",

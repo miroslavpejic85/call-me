@@ -210,6 +210,26 @@ Give each room its own name, subtitle, theme color, default background, or GitHu
 
 The `background` key (global or per room) sets the default room background: use a built-in id (`none`, `classic`, `aurora`, `mountains`, `lounge`, `waves`, `ocean`, `city`) or an image URL. Users can still pick their own in Settings.
 
+#### Call Now only home page (optional)
+
+Set `callNow` in your `public/config.js` to hide the display name, room name, `Join`, and "call someone directly" fields, leaving only the `Call Now` button (with the microphone and camera switches):
+
+```js
+callNow: {
+    enable: true,
+    user: 'support', // name to call, required
+    room: 'Support', // room of the called user, empty for the default Public room
+    video: true, // add a "Video" button
+    email: 'support@example.com', // add an "Email" button, empty hides it
+},
+```
+
+With `video: true`, the `Video` button calls with the camera on and `Call Now` with voice only, so the microphone and camera switches are hidden too. The `Email` button opens the visitor's email app, addressed to `email`. Both are off by default.
+
+Visitors join as a random guest and call `user`, who must be online in the same `room`. The called user signs in with a direct link, e.g. [http://localhost:8000/join?user=support&room=Support](http://localhost:8000/join?user=support&room=Support).
+
+> **Note:** Links with a `user` or `room` parameter keep the full sign-in form, so invite links still work. This only simplifies the page, it is not a security feature.
+
 #### MiroTalk app switcher (optional)
 
 Set `appSwitcher.show: true` in your `public/config.js` to add a MiroTalk apps menu (SFU, P2P, C2C, BRO, CME, Cloud) to the home top bar. Use `domain`, `apps`, `urls`, and `docsUrl` to customize the links; it is hidden by default.

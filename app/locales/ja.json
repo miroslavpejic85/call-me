@@ -17,7 +17,9 @@
         "roomFullAction": "別のルームを選択",
         "directCallLabel": "または直接電話をかける",
         "directCallPlaceholder": "通話相手の名前を入力",
-        "directCallButton": "今すぐ電話"
+        "directCallButton": "今すぐ電話",
+        "videoButton": "ビデオ",
+        "emailButton": "メール"
     },
     "room": {
         "sessionTime": "セッション時間",

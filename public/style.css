@@ -4101,6 +4101,49 @@ z-index:
     box-shadow: none !important;
 }
 
+/* "Call Now" only home page (callNow in config.js) */
+.call-now-only .meeting-fields,
+.call-now-only #signInBtn,
+.call-now-only .direct-call-divider,
+.call-now-only #directCallInput,
+#signInPage.call-now-video .media-toggles {
+    display: none;
+}
+
+.call-now-only #directCallBtn {
+    width: 100%;
+    min-height: 52px;
+    background: var(--primary-color) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+}
+
+.call-now-only #directCallBtn:hover {
+    background: var(--primary-hover) !important;
+    border-color: transparent !important;
+}
+
+.call-now-only #directCallBtn i {
+    color: inherit;
+}
+
+.call-now-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+}
+
+.call-now-actions .btn-call-now {
+    flex: 1 1 0;
+    min-width: 0;
+    text-decoration: none;
+}
+
+.call-now-actions[hidden],
+.call-now-actions .btn-call-now[hidden] {
+    display: none;
+}
+
 /*--------------------------------------------------------------
 # Calling Overlay
 --------------------------------------------------------------*/

@@ -1,6 +1,6 @@
 {
     "name": "call-me",
-    "version": "1.8.33",
+    "version": "1.8.35",
     "description": "Your Go-To for Instant Video Calls",
     "author": "Miroslav Pejic - miroslav.pejic.85@gmail.com",
     "license": "AGPLv3",
@@ -22,7 +22,7 @@
     },
     "dependencies": {
         "@ngrok/ngrok": "1.8.1",
-        "@sentry/node": "^11.29.0",
+        "@sentry/node": "^11.30.0",
         "axios": "^1.23.0",
         "colors": "^1.4.0",
         "cors": "^2.8.6",
@@ -31,7 +31,7 @@
         "express-rate-limit": "^8.7.6",
         "helmet": "^9.0.0",
         "httpolyglot": "0.1.2",
-        "js-yaml": "5.6.1",
+        "js-yaml": "5.6.2",
         "socket.io": "^4.8.4",
         "swagger-ui-express": "5.0.1",
         "web-push": "^4.0.0"

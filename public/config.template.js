@@ -9,6 +9,17 @@ window.myAppConfig = {
         url: 'https://docs.mirotalk.com/sites/cme',
     },
 
+    // Home page with only the "Call Now" button (disabled by default): hides the display name,
+    // room name, "Join" and "call someone directly" fields. Visitors call `user` as a random guest.
+    // The called user signs in with a direct link, e.g. /join?user=support&room=Support
+    callNow: {
+        enable: false,
+        user: '', // name to call, required
+        room: '', // room of the called user, empty for the default Public room
+        video: false, // add a "Video" button: it calls with the camera on, "Call Now" with voice only
+        email: '', // add an "Email" button to write to this address, empty hides it
+    },
+
     // MiroTalk apps switcher in the home top bar (hidden by default)
     appSwitcher: {
         show: false,

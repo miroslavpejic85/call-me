@@ -17,7 +17,9 @@
         "roomFullAction": "اختر غرفة أخرى",
         "directCallLabel": "أو اتصل بشخص مباشرة",
         "directCallPlaceholder": "أدخل اسمًا للاتصال",
-        "directCallButton": "اتصل الآن"
+        "directCallButton": "اتصل الآن",
+        "videoButton": "فيديو",
+        "emailButton": "البريد الإلكتروني"
     },
     "room": {
         "sessionTime": "مدة الجلسة",
