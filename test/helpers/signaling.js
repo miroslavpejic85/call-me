@@ -20,7 +20,7 @@ function getFreePort() {
     });
 }
 
-async function startServer(t) {
+async function startServer(t, env = {}) {
     const port = await getFreePort();
     const vapid = webpush.generateVAPIDKeys();
     const child = spawn(process.execPath, [SERVER], {
@@ -37,6 +37,7 @@ async function startServer(t) {
             PUSH_VAPID_PUBLIC_KEY: vapid.publicKey,
             PUSH_VAPID_PRIVATE_KEY: vapid.privateKey,
             PUSH_VAPID_EMAIL: 'mailto:test@example.com',
+            ...env,
         },
     });
     t.after(() => child.kill());

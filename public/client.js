@@ -7,7 +7,7 @@
  * @link    Live demo: https://cme.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/cme/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.8.35
+ * @version 1.8.36
  */
 
 // This user agent
@@ -1031,6 +1031,7 @@ function handleMessage(data) {
             if (data.callerMediaStatus) {
                 applyCallerMediaStatus(data.callerMediaStatus);
             }
+            if (data.iceServers) config.iceServers = data.iceServers;
             offerCreate();
             break;
         case 'offerDecline':
@@ -2842,6 +2843,7 @@ async function handleOffer(data) {
     applyCallerMediaStatus(data.callerMediaStatus);
 
     // Initialize fresh connection for incoming call
+    if (data.iceServers) config.iceServers = data.iceServers;
     initializeConnection({ isAnswerer: true });
 
     await thisConnection.setRemoteDescription(new RTCSessionDescription(offer));

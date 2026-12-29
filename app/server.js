@@ -34,6 +34,7 @@ const webpush = require('web-push');
 const packageJson = require('../package.json');
 const { isTrustedPushEndpoint, MAX_PUSH_SUBSCRIPTIONS_PER_USER } = require('./pushEndpoint');
 const { FailedAttemptLimiter } = require('./failedAttemptLimiter');
+const { getIceServers } = require('./iceServers');
 
 // Logs
 const logs = require('./logs');
@@ -145,13 +146,6 @@ function parsePositiveInt(value, fallback) {
 
 // Configuration settings
 const config = {
-    iceServers: [],
-    stunServerEnabled: process.env.STUN_SERVER_ENABLED === 'true',
-    stunServerUrl: process.env.STUN_SERVER_URL,
-    turnServerEnabled: process.env.TURN_SERVER_ENABLED === 'true',
-    turnServerUrl: process.env.TURN_SERVER_URL,
-    turnServerUsername: process.env.TURN_SERVER_USERNAME,
-    turnServerCredential: process.env.TURN_SERVER_CREDENTIAL,
     hostPasswordEnabled: process.env.HOST_PASSWORD_ENABLED === 'true',
     hostPassword: process.env.HOST_PASSWORD || '',
     apiKeySecret: process.env.API_KEY_SECRET,
@@ -193,20 +187,6 @@ const hostPasswordAttemptLimiter = new FailedAttemptLimiter({
 
 // If no room password is specified, a random one is generated (if room password is enabled)
 config.hostPassword = process.env.HOST_PASSWORD || (config.hostPasswordEnabled ? generatePassword() : '');
-
-// Add STUN server if enabled and URL is provided
-if (config.stunServerEnabled && config.stunServerUrl) {
-    config.iceServers.push({ urls: config.stunServerUrl });
-}
-
-// Add TURN server if enabled and all required information is provided
-if (config.turnServerEnabled && config.turnServerUrl && config.turnServerUsername && config.turnServerCredential) {
-    config.iceServers.push({
-        urls: config.turnServerUrl,
-        username: config.turnServerUsername,
-        credential: config.turnServerCredential,
-    });
-}
 
 // Configure Web Push if enabled
 if (config.pushEnabled && config.pushVapidPublicKey && config.pushVapidPrivateKey) {
@@ -284,7 +264,7 @@ const io = socketIO(server);
 // Server config
 function getServerConfig(tunnelHttps = false) {
     return {
-        ice: config.iceServers,
+        ice: getIceServers(),
         host: {
             password_enabled: config.hostPasswordEnabled,
             password: config.hostPassword,
@@ -1066,7 +1046,7 @@ function handleConnection(socket) {
         sendMsgTo(socket, {
             type: 'signIn',
             success: true,
-            iceServers: config.iceServers,
+            iceServers: getIceServers(),
             room,
             sessionToken: socket.sessionToken,
         });
@@ -1122,6 +1102,8 @@ function handleConnection(socket) {
                     if (isInvitation) {
                         pendingCallInvitations.add(invitationKey(room, socket.username, toName));
                     } else {
+                        // Temporary TURN credentials may have expired since the caller signed in
+                        offerData.iceServers = getIceServers();
                         // This socket (the callee) just accepted the incoming call: grant
                         // the original caller (toName) one-time consent to send a real
                         // 'offer' to this callee, expiring with the ring window.
@@ -1276,7 +1258,10 @@ function handleConnection(socket) {
                     // Authorize this specific pair to exchange the rest of the handshake
                     // (answer/candidate) until the call ends.
                     activeSignalingPairs.set(callKey(socket.room, socket.username, name), true);
-                    sendMsgTo(recipientSocket, withMediaStatus({ ...data, name: socket.username }));
+                    sendMsgTo(
+                        recipientSocket,
+                        withMediaStatus({ ...data, name: socket.username, iceServers: getIceServers() })
+                    );
                 }
                 break;
             }
