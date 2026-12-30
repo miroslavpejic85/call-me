@@ -91,6 +91,41 @@ copy_if_missing() {
     log info "Created ${destination_file} from ${source_file}"
 }
 
+# Generate a random secret unless a valid value is already set, so re-running the installer
+# never invalidates existing tokens or API clients.
+ensure_secret() {
+    local name="$1"
+    local min_length="$2"
+    local published_defaults=" ${*:3} "
+    local key="^[[:space:]]*(export[[:space:]]+)?${name}[[:space:]]*="
+    local current
+
+    current="$(grep -E "$key" "$ENV_FILE" | tail -n 1 | sed -E "s/${key}[[:space:]]*//; s/[[:space:]]*#.*\$//; s/[[:space:]]+\$//; s/^\"(.*)\"\$/\1/; s/^'(.*)'\$/\1/" || true)"
+    if [[ "${#current}" -ge "$min_length" && "$published_defaults" != *" $current "* ]]; then
+        log info "Keeping existing ${name} in ${ENV_FILE}"
+        return
+    fi
+
+    log info "Generating ${name}..."
+    local secret
+    secret="$(openssl rand -hex 32)"
+
+    if grep -qE "$key" "$ENV_FILE"; then
+        sed -i -E "s|${key}.*|${name}=${secret}|" "$ENV_FILE"
+    else
+        printf '\n%s=%s\n' "$name" "$secret" >> "$ENV_FILE"
+    fi
+
+    if [[ -n "${SUDO_UID:-}" && -n "${SUDO_GID:-}" ]]; then
+        chown "$SUDO_UID:$SUDO_GID" "$ENV_FILE"
+    fi
+}
+
+# Required to use the REST API
+ensure_api_key() {
+    ensure_secret API_KEY_SECRET 1 call_me_api_key_secret
+}
+
 run_as_project_user() {
     if [[ -n "${SUDO_USER:-}" && "$SUDO_USER" != 'root' ]]; then
         sudo -u "$SUDO_USER" -- "$@"
@@ -165,10 +200,12 @@ if confirm 'Use Docker?' y; then
     fi
 
     require_command docker
+    require_command openssl
     docker compose version >/dev/null 2>&1 || \
         die "Docker Compose v2 is required (the command is 'docker compose')."
 
     copy_if_missing "$ENV_TEMPLATE" "$ENV_FILE"
+    ensure_api_key
     copy_if_missing "$COMPOSE_TEMPLATE" "$COMPOSE_FILE"
 
     if confirm 'Use the official Docker image?' y; then
@@ -189,12 +226,14 @@ else
 
     require_command node
     require_command npm
+    require_command openssl
     node_major="$(node --version | sed -E 's/^v([0-9]+).*/\1/')"
     (( node_major >= NODE_MAJOR )) || \
         die "Node.js ${NODE_MAJOR} or newer is required; found $(node --version)."
 
     copy_if_missing "$CONFIG_TEMPLATE" "$CONFIG_FILE"
     copy_if_missing "$ENV_TEMPLATE" "$ENV_FILE"
+    ensure_api_key
 
     log info 'Installing npm dependencies from the lockfile'
     run_as_project_user npm ci

@@ -3,7 +3,7 @@
 // List active rooms with user counts and active call counts
 const url = 'http://localhost:8000/api/v1/rooms';
 
-const authorization = 'call_me_api_key_secret';
+const authorization = 'your_api_key_secret';
 
 fetch(url, {
     method: 'GET',

@@ -449,7 +449,7 @@ app.get(`${config.apiBasePath}/connected`, (req, res) => {
             headers: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: getUnauthorizedError() });
     }
 
     //log.debug(req.query);
@@ -496,7 +496,7 @@ app.get(`${config.apiBasePath}/users`, (req, res) => {
             headers: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: getUnauthorizedError() });
     }
     if (blockIfDisabled('users', res)) return;
     const room = req.query.room ? sanitizeRoom(req.query.room) : undefined;
@@ -517,7 +517,7 @@ app.get(`${config.apiBasePath}/users`, (req, res) => {
 app.get(`${config.apiBasePath}/rooms`, (req, res) => {
     if (!isAuthorized(req)) {
         log.debug('Unauthorized API call: Get Rooms', { headers: req.headers });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: getUnauthorizedError() });
     }
     if (blockIfDisabled('rooms', res)) return;
     return res.json({ rooms: getRoomsSummary() });
@@ -527,7 +527,7 @@ app.get(`${config.apiBasePath}/rooms`, (req, res) => {
 app.get(`${config.apiBasePath}/calls`, (req, res) => {
     if (!isAuthorized(req)) {
         log.debug('Unauthorized API call: Get Calls', { headers: req.headers });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: getUnauthorizedError() });
     }
     if (blockIfDisabled('calls', res)) return;
     const room = req.query.room ? sanitizeRoom(req.query.room) : undefined;
@@ -539,7 +539,7 @@ app.get(`${config.apiBasePath}/calls`, (req, res) => {
 app.get(`${config.apiBasePath}/stats`, (req, res) => {
     if (!isAuthorized(req)) {
         log.debug('Unauthorized API call: Get Stats', { headers: req.headers });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: getUnauthorizedError() });
     }
     if (blockIfDisabled('stats', res)) return;
     const rooms = getRoomsSummary();
@@ -625,12 +625,20 @@ function unauthorized(res) {
     res.json({ data: '401 Unauthorized' });
 }
 
+// Published in the templates, never accepted
+const DEFAULT_API_KEY_SECRET = 'call_me_api_key_secret';
+
+// False while API_KEY_SECRET is unset or still the published default: the REST API stays closed
+const hasOwnApiKey = () => Boolean(config.apiKeySecret) && config.apiKeySecret !== DEFAULT_API_KEY_SECRET;
+
+const getUnauthorizedError = () =>
+    hasOwnApiKey() ? 'Unauthorized!' : 'Set your own API_KEY_SECRET to use the REST API.';
+
 // Utility function to check API key authorization.
-// Fails closed: an unset/empty API_KEY_SECRET rejects every request instead
-// of matching a missing header (undefined === undefined). Uses a constant-time
-// comparison to avoid leaking the secret through timing side-channels.
+// Fails closed: an unset/empty or default API_KEY_SECRET rejects every request.
+// Uses a constant-time comparison to avoid leaking the secret through timing side-channels.
 const isAuthorized = (req) => {
-    if (!config.apiKeySecret) return false;
+    if (!hasOwnApiKey()) return false;
     const { authorization } = req.headers;
     if (typeof authorization !== 'string') return false;
     const provided = Buffer.from(authorization);
@@ -638,13 +646,12 @@ const isAuthorized = (req) => {
     return provided.length === expected.length && crypto.timingSafeEqual(provided, expected);
 };
 
-// Warn if the API key is missing or still set to the default value.
-// A predictable secret exposes the admin API (rooms, calls, stats, users...).
+// Warn if the API key is missing or still set to the default value: the REST API is refused.
 function warnInsecureApiKey() {
-    if (!config.apiKeySecret || config.apiKeySecret === 'call_me_api_key_secret') {
+    if (!hasOwnApiKey()) {
         log.warn('API_KEY_SECRET', {
             secure: false,
-            reason: 'Default or empty API_KEY_SECRET detected. Change it before deploying a self-hosted/production instance.',
+            reason: 'Default or empty API_KEY_SECRET detected. REST API requests will be rejected until you set your own (e.g. "openssl rand -hex 32").',
         });
     }
 }

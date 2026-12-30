@@ -3,7 +3,7 @@
 // Optionally filter by room: append ?room=Support (returns all rooms when omitted)
 const url = 'http://localhost:8000/api/v1/calls';
 
-const authorization = 'call_me_api_key_secret';
+const authorization = 'your_api_key_secret';
 
 fetch(url, {
     method: 'GET',

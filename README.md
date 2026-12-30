@@ -310,39 +310,41 @@ Easily integrate `Call-Me` into your website or application with a [simple ifram
 
 <br/>
 
+Set your own `API_KEY_SECRET` in `.env` (`openssl rand -hex 32`) and use it in the requests. Every request is refused while it is empty or still the old published default.
+
 Get all connected users
 
 ```shell
 # Get all connected users
-curl -X GET "http://localhost:8000/api/v1/users" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
-curl -X GET "https://cme.mirotalk.com/api/v1/users" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/users" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "https://cme.mirotalk.com/api/v1/users" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
 
 # Get connected users in a specific room (optional `room` filter)
-curl -X GET "http://localhost:8000/api/v1/users?room=Support" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/users?room=Support" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
 
 # Get detailed users info (room, media status, availability, connectedAt)
-curl -X GET "http://localhost:8000/api/v1/users?details=true" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/users?details=true" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
 
 # Generate call links for connected users to call
-curl -X GET "http://localhost:8000/api/v1/connected?user=call-me" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
-curl -X GET "https://cme.mirotalk.com/api/v1/connected?user=call-me" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/connected?user=call-me" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "https://cme.mirotalk.com/api/v1/connected?user=call-me" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
 
 # Generate call links scoped to a room (adds `&room=...` to the links)
-curl -X GET "http://localhost:8000/api/v1/connected?user=call-me&room=Support" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/connected?user=call-me&room=Support" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
 ```
 
 Get rooms, active calls and server statistics
 
 ```shell
 # List active rooms with user counts and active call counts
-curl -X GET "http://localhost:8000/api/v1/rooms" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/rooms" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
 
 # List active calls (optional `room` filter)
-curl -X GET "http://localhost:8000/api/v1/calls" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
-curl -X GET "http://localhost:8000/api/v1/calls?room=Support" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/calls" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/calls?room=Support" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
 
 # Get aggregate server statistics (version, uptime, users, rooms, active calls)
-curl -X GET "http://localhost:8000/api/v1/stats" -H "authorization: call_me_api_key_secret" -H "Content-Type: application/json"
+curl -X GET "http://localhost:8000/api/v1/stats" -H "authorization: your_api_key_secret" -H "Content-Type: application/json"
 ```
 
 Docs: http://localhost:8000/api/v1/docs/ or you can check it out live in prod [here](https://cme.mirotalk.com/api/v1/docs/).

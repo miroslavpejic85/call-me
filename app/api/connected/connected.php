@@ -3,7 +3,7 @@
 // Optionally scope to a room: append &room=Support (defaults to the public room)
 $url = "http://localhost:8000/api/v1/connected?user=call-me";
 
-$authorization = "call_me_api_key_secret";
+$authorization = "your_api_key_secret";
 
 $ch = curl_init();
 curl_setopt($ch, CURLOPT_URL, $url);

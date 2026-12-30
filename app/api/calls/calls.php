@@ -3,7 +3,7 @@
 // Optionally filter by room: append ?room=Support (returns all rooms when omitted)
 $url = "http://localhost:8000/api/v1/calls";
 
-$authorization = "call_me_api_key_secret";
+$authorization = "your_api_key_secret";
 
 $ch = curl_init();
 curl_setopt($ch, CURLOPT_URL, $url);

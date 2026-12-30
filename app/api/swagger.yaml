@@ -153,7 +153,7 @@ securityDefinitions:
         type: 'apiKey'
         name: 'authorization'
         in: 'header'
-        description: 'Format like this: authorization: {API_KEY_SECRET}'
+        description: 'Format like this: authorization: {API_KEY_SECRET}. Every request is refused while API_KEY_SECRET is unset or still the old published default.'
 
 definitions:
     UsersResponse:
@@ -272,7 +272,7 @@ definitions:
         properties:
             version:
                 type: string
-                example: '1.8.36'
+                example: '1.8.37'
             startedAt:
                 type: integer
                 format: int64

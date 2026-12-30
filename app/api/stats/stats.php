@@ -3,7 +3,7 @@
 // Aggregate server statistics: version, uptime, total users, rooms and active calls
 $url = "http://localhost:8000/api/v1/stats";
 
-$authorization = "call_me_api_key_secret";
+$authorization = "your_api_key_secret";
 
 $ch = curl_init();
 curl_setopt($ch, CURLOPT_URL, $url);
