@@ -28,7 +28,7 @@ async function fetchAvailableLocales() {
     } catch (error) {
         console.warn('Unable to fetch available locales, using fallback list', error);
     }
-    return ['en', 'es', 'fr', 'it', 'de', 'pt', 'ru', 'ar', 'hi', 'zh', 'ja', 'hr', 'sr']; // Fallback list
+    return ['en', 'es', 'fr', 'it', 'de', 'pt', 'ru', 'ar', 'hi', 'zh', 'ja', 'hr', 'sr', 'id', 'tr', 'ko', 'vi', 'pl']; // Fallback list
 }
 
 function getLocaleLabel(locale) {
@@ -46,6 +46,11 @@ function getLocaleLabel(locale) {
         ja: '🇯🇵 日本語',
         hr: '🇭🇷 Hrvatski',
         sr: '🇷🇸 Srpski',
+        id: '🇮🇩 Bahasa Indonesia',
+        tr: '🇹🇷 Türkçe',
+        ko: '🇰🇷 한국어',
+        vi: '🇻🇳 Tiếng Việt',
+        pl: '🇵🇱 Polski',
     };
     return labels[locale] || locale;
 }
