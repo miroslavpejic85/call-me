@@ -588,6 +588,15 @@
                         <i class="fas fa-copy"></i>
                     </button>
                 </div>
+                <div class="my-status">
+                    <label for="myStatusSelect" data-i18n="room.myStatus">My status</label>
+                    <span id="myStatusDot" class="status-dot" data-status="available" aria-hidden="true"></span>
+                    <select id="myStatusSelect" class="setting-select">
+                        <option value="available" data-i18n="room.statusAvailable">Available</option>
+                        <option value="away" data-i18n="room.statusAway">Away</option>
+                        <option value="dnd" data-i18n="room.statusDnd">Do not disturb</option>
+                    </select>
+                </div>
                 <div class="user-search-bar">
                     <div class="user-search-wrapper">
                         <i class="fas fa-search"></i>

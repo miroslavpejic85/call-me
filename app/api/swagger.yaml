@@ -210,6 +210,8 @@ definitions:
                 example: false
             availability:
                 type: string
+                enum: ['available', 'away', 'dnd', 'in-call']
+                description: 'Status chosen by the user, or "in-call" during a call'
                 example: 'available'
 
     Room:
@@ -272,7 +274,7 @@ definitions:
         properties:
             version:
                 type: string
-                example: '1.8.40'
+                example: '1.8.50'
             startedAt:
                 type: integer
                 format: int64

@@ -57,7 +57,13 @@
         "callBusy": "__username__ is on another call",
         "callTimeout": "No answer from __username__",
         "connecting": "Connecting...",
-        "usersOnline": "__count__ user(s) online"
+        "usersOnline": "__count__ user(s) online",
+        "myStatus": "My status",
+        "statusAvailable": "Available",
+        "statusAway": "Away",
+        "statusDnd": "Do not disturb",
+        "statusInCall": "In a call",
+        "callDnd": "__username__ does not want to be disturbed"
     },
     "invite": {
         "title": "Your room is ready",

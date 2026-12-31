@@ -54,7 +54,13 @@
         "callDeclined": "__username__ 拒绝了通话",
         "callBusy": "__username__ 正在其他通话中",
         "callTimeout": "__username__ 没有应答",
-        "usersOnline": "__count__ 个用户在线"
+        "usersOnline": "__count__ 个用户在线",
+        "myStatus": "我的状态",
+        "statusAvailable": "在线",
+        "statusAway": "离开",
+        "statusDnd": "请勿打扰",
+        "statusInCall": "通话中",
+        "callDnd": "__username__ 已开启请勿打扰"
     },
     "invite": {
         "title": "您的房间已准备就绪",

@@ -54,7 +54,13 @@
         "callDeclined": "__username__ je odbio poziv",
         "callBusy": "__username__ je na drugom pozivu",
         "callTimeout": "Nema odgovora od __username__",
-        "usersOnline": "__count__ korisnik(a) na mreži"
+        "usersOnline": "__count__ korisnik(a) na mreži",
+        "myStatus": "Moj status",
+        "statusAvailable": "Dostupan",
+        "statusAway": "Odsutan",
+        "statusDnd": "Ne ometaj",
+        "statusInCall": "U pozivu",
+        "callDnd": "__username__ ne želi biti ometan"
     },
     "invite": {
         "title": "Vaša soba je spremna",

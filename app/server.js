@@ -98,6 +98,9 @@ const users = new Map();
 // Map to store user media status (key: room+username composite)
 const userMediaStatus = new Map();
 
+// Statuses a user can choose. 'in-call' is not one of them: it is derived from the active calls.
+const USER_STATUSES = ['available', 'away', 'dnd'];
+
 // Map to store push subscriptions (key: room+username composite -> PushSubscription[])
 const pushSubscriptions = new Map();
 
@@ -845,6 +848,9 @@ function handleConnection(socket) {
             case 'mediaStatus':
                 handleMediaStatus(data);
                 break;
+            case 'userStatus':
+                handleUserStatus(data);
+                break;
             case 'chat':
                 data.from = socket.username || 'Anonymous';
                 handleChatMessage(data);
@@ -1056,6 +1062,7 @@ function handleConnection(socket) {
         socket.room = room;
         socket.sessionToken = crypto.randomUUID();
         socket.connectedAt = Date.now();
+        socket.status = USER_STATUSES.includes(data.status) ? data.status : 'available';
         socket.join(ioRoom(room));
 
         // Initialize user media status (default: both enabled, no screen sharing)
@@ -1102,6 +1109,11 @@ function handleConnection(socket) {
         switch (type) {
             case 'offerAccept':
             case 'offerCreate':
+                if (type === 'offerAccept' && recipientSocket?.status === 'dnd') {
+                    log.debug(`User ${toName} does not want to be disturbed`);
+                    sendMsgTo(socket, { type: 'offerBusy', from: toName, reason: 'dnd' });
+                    break;
+                }
                 if (recipientSocket) {
                     if (
                         type === 'offerCreate' &&
@@ -1214,6 +1226,14 @@ function handleConnection(socket) {
                 broadcastScreenSharingStatus(username, screenSharing);
             }
         }
+    }
+
+    // Function to handle the status chosen by the user
+    function handleUserStatus(data) {
+        const { status } = data;
+        if (!USER_STATUSES.includes(status) || status === socket.status) return;
+        socket.status = status;
+        broadcastConnectedUsers(socket.room);
     }
 
     // Function to broadcast screen sharing status to connected users in the same room
@@ -1589,6 +1609,7 @@ function startCall(room, caller, callee) {
     const key = callKey(room, caller, callee);
     if (callSessions.has(key)) return;
     callSessions.set(key, { startedAt: Date.now(), caller, callee, room });
+    broadcastConnectedUsers(room);
     sendWebhook('call.started', { room, caller, callee });
 }
 
@@ -1598,6 +1619,7 @@ function endCall(room, a, b) {
     const session = callSessions.get(key);
     if (!session) return;
     callSessions.delete(key);
+    broadcastConnectedUsers(room);
     const durationSeconds = Math.round((Date.now() - session.startedAt) / 1000);
     sendWebhook('call.ended', {
         room: session.room,
@@ -1704,12 +1726,17 @@ function isUserInCall(room, username) {
     return false;
 }
 
+// Status shown to the others: being in a call takes precedence over the one chosen by the user
+function getUserStatus(sock) {
+    return isUserInCall(sock.room, sock.username) ? 'in-call' : sock.status;
+}
+
 // Build a detailed descriptor for a connected user: room, media status,
 // availability and how long they have been connected.
 function getUserDetails(sock) {
     const key = roomKey(sock.room, sock.username);
     const media = userMediaStatus.get(key) || { video: false, audio: false, screenSharing: false };
-    const inCall = isUserInCall(sock.room, sock.username);
+    const availability = getUserStatus(sock);
     return {
         username: sock.username,
         room: sock.room,
@@ -1719,8 +1746,8 @@ function getUserDetails(sock) {
             audio: !!media.audio,
             screenSharing: !!media.screenSharing,
         },
-        inCall,
-        availability: inCall ? 'in-call' : 'available',
+        inCall: availability === 'in-call',
+        availability,
     };
 }
 
@@ -1762,11 +1789,14 @@ function getRoomsSummary() {
     }));
 }
 
-// Function to broadcast the connected users of a given room to that room only
+// Function to broadcast the connected users of a given room, with their status, to that room only
 function broadcastConnectedUsers(room) {
     const connectedUsers = getConnectedUsers(room);
-    log.debug('Connected Users', { room, connectedUsers });
-    io.to(ioRoom(room)).emit('message', { type: 'users', users: connectedUsers });
+    const statuses = Object.fromEntries(
+        connectedUsers.map((name) => [name, getUserStatus(users.get(roomKey(room, name)))])
+    );
+    log.debug('Connected Users', { room, statuses });
+    io.to(ioRoom(room)).emit('message', { type: 'users', users: connectedUsers, statuses });
 }
 
 // Function to broadcast a message to all connected clients

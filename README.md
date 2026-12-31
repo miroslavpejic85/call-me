@@ -51,6 +51,7 @@ href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 - `Set your preferred language`.
 - `Initiate video calls` by clicking the call button next to a recipient’s username.
 - `Switch between cameras, microphones, and speakers` during a call.
+- `Set your status` (available, away or do not disturb) so others see it before calling; `In a call` is shown automatically, and calls do not ring while you are on do not disturb.
 - `Chat in real time` with participants.
 - `Delete chat messages` one by one in public and private chats, or clear a whole private chat, optionally on the other side too.
 - `Hide your video` feed when needed.

@@ -2739,6 +2739,7 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
 
 /* User Avatar */
 .user-avatar {
+    position: relative;
     width: 34px;
     height: 34px;
     border-radius: 9px;
@@ -2751,6 +2752,72 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     flex-shrink: 0;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+}
+
+/* User status */
+.status-dot {
+    display: block;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--success-color);
+}
+
+.status-dot[data-status='away'] {
+    background: var(--warning-color);
+}
+
+.status-dot[data-status='dnd'] {
+    background: var(--danger-color);
+}
+
+.status-dot[data-status='in-call'] {
+    background: var(--primary-light);
+}
+
+.user-avatar .status-dot {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--bg-color);
+}
+
+.user-name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.user-list li .user-status {
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
+}
+
+.my-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+}
+
+.my-status label {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+}
+
+.my-status .setting-select {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    font-size: var(--font-size-sm);
 }
 
 /* User List Buttons: neutral icon buttons; only hang-up uses a solid fill */

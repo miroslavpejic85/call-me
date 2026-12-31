@@ -54,7 +54,13 @@
         "callDeclined": "__username__ отклонил звонок",
         "callBusy": "__username__ уже на другом звонке",
         "callTimeout": "Нет ответа от __username__",
-        "usersOnline": "__count__ пользователь(ей) онлайн"
+        "usersOnline": "__count__ пользователь(ей) онлайн",
+        "myStatus": "Мой статус",
+        "statusAvailable": "Доступен",
+        "statusAway": "Отошёл",
+        "statusDnd": "Не беспокоить",
+        "statusInCall": "На звонке",
+        "callDnd": "__username__ просит не беспокоить"
     },
     "invite": {
         "title": "Ваша комната готова",

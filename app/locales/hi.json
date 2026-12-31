@@ -54,7 +54,13 @@
         "callDeclined": "__username__ ने कॉल अस्वीकार कर दी",
         "callBusy": "__username__ दूसरी कॉल पर है",
         "callTimeout": "__username__ से कोई जवाब नहीं",
-        "usersOnline": "__count__ उपयोगकर्ता ऑनलाइन"
+        "usersOnline": "__count__ उपयोगकर्ता ऑनलाइन",
+        "myStatus": "मेरी स्थिति",
+        "statusAvailable": "उपलब्ध",
+        "statusAway": "दूर",
+        "statusDnd": "परेशान न करें",
+        "statusInCall": "कॉल पर",
+        "callDnd": "__username__ अभी परेशान नहीं होना चाहते"
     },
     "invite": {
         "title": "आपका रूम तैयार है",

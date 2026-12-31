@@ -54,7 +54,13 @@
         "callDeclined": "__username__ hat den Anruf abgelehnt",
         "callBusy": "__username__ führt bereits ein anderes Gespräch",
         "callTimeout": "Keine Antwort von __username__",
-        "usersOnline": "__count__ Benutzer online"
+        "usersOnline": "__count__ Benutzer online",
+        "myStatus": "Mein Status",
+        "statusAvailable": "Verfügbar",
+        "statusAway": "Abwesend",
+        "statusDnd": "Nicht stören",
+        "statusInCall": "Im Gespräch",
+        "callDnd": "__username__ möchte nicht gestört werden"
     },
     "invite": {
         "title": "Dein Raum ist bereit",

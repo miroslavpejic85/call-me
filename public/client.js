@@ -7,7 +7,7 @@
  * @link    Live demo: https://cme.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/cme/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.8.40
+ * @version 1.8.50
  */
 
 // This user agent
@@ -47,6 +47,8 @@ const exitSidebarBtn = document.getElementById('exitSidebarBtn');
 const userSidebar = document.getElementById('userSidebar');
 const userSearchInput = document.getElementById('userSearchInput');
 const userList = document.getElementById('userList');
+const myStatusSelect = document.getElementById('myStatusSelect');
+const myStatusDot = document.getElementById('myStatusDot');
 const sidebarBtn = document.getElementById('sidebarBtn');
 const usersTab = document.getElementById('usersTab');
 const chatTab = document.getElementById('chatTab');
@@ -182,6 +184,7 @@ let userSignedIn = false;
 let sessionToken = null; // Lets this client take its place back after a reconnection
 let autoCallTimer = null; // Pending call to start once signed in
 let allConnectedUsers = [];
+let userStatuses = new Map(); // username -> 'available', 'away', 'dnd' or 'in-call'
 let filteredUsers = [];
 let selectedUser = null;
 
@@ -643,6 +646,11 @@ function handleLocalStorage() {
         localStorage.callMeJoinAudio = joinAudioToggle.checked;
     });
 
+    // Restore the last chosen status, falling back to the default when it is not a known one
+    myStatusSelect.value = localStorage.callMeStatus || 'available';
+    if (!myStatusSelect.value) myStatusSelect.value = 'available';
+    myStatusDot.dataset.status = myStatusSelect.value;
+
     syncJoinToggleAvailability();
 }
 
@@ -998,6 +1006,7 @@ function handleSocketConnect() {
         type: 'signIn',
         name: userName,
         room: roomName,
+        status: myStatusSelect.value,
         sessionToken,
         inCall: Boolean(connectedUser),
     });
@@ -1163,6 +1172,7 @@ function handleListeners() {
     document.getElementById('randomRoomBtn').addEventListener('click', handleRandomRoom);
     document.getElementById('copyRoomBtn').addEventListener('click', handleCopyRoom);
     document.getElementById('copyRoomNameBtn').addEventListener('click', handleCopyRoomName);
+    myStatusSelect.addEventListener('change', handleMyStatusChange);
     usersTab.addEventListener('click', () => switchTab('users'));
     chatTab.addEventListener('click', () => switchTab('chat'));
     settingsTab.addEventListener('click', () => switchTab('settings'));
@@ -1308,6 +1318,10 @@ function handleUserClickToCall(user) {
         handleError(t('errors.cannotCallSelf'));
         return;
     }
+    if (userStatuses.get(user) === 'dnd') {
+        toast(t('room.callDnd', { username: user }), 'warning', 'top', 4000);
+        return;
+    }
     selectedUser = user;
     pendingUser = user;
     renderUserList();
@@ -1351,6 +1365,7 @@ function handleSignInClick() {
             type: 'signIn',
             name: userName,
             room: roomName,
+            status: myStatusSelect.value,
         });
         localStorage.callMeUsername = userName;
         localStorage.callMeRoom = roomName;
@@ -1383,6 +1398,7 @@ function handleDirectCallClick() {
         type: 'signIn',
         name: myName,
         room: roomName,
+        status: myStatusSelect.value,
     });
     // After sign-in completes, auto-call the target user
     clearInterval(autoCallTimer);
@@ -2356,12 +2372,12 @@ function handleOfferDecline(data) {
     sound('notify');
 }
 
-// Handle remote user busy in another call
+// Handle remote user busy in another call, or not wanting to be disturbed
 function handleOfferBusy(data) {
-    const { from } = data;
+    const { from, reason } = data;
     hideCallingOverlay();
     pendingUser = null;
-    toast(t('room.callBusy', { username: from }), 'warning', 'top', 4000);
+    toast(t(reason === 'dnd' ? 'room.callDnd' : 'room.callBusy', { username: from }), 'warning', 'top', 4000);
     sound('notify');
 }
 
@@ -2921,6 +2937,7 @@ function handleUsers(data) {
     const prevUsers = new Set(allConnectedUsers);
     const currentUsers = data.users.filter((u) => u !== userName);
     allConnectedUsers = currentUsers;
+    userStatuses = new Map(Object.entries(data.statuses || {}));
     filterUserList(userSearchInput.value || '');
     updateParticipantCount();
     // Keep the open DM header status in sync with presence changes
@@ -2933,6 +2950,28 @@ function handleUsers(data) {
                 toast(t('room.userJoined', { username: u }), 'success');
             }
         });
+    }
+}
+
+// Handle the status chosen by the user
+function handleMyStatusChange() {
+    const status = myStatusSelect.value;
+    myStatusDot.dataset.status = status;
+    localStorage.callMeStatus = status;
+    // While disconnected it is sent by the next sign-in
+    if (userSignedIn && socket.connected) socket.emit('message', { type: 'userStatus', status });
+}
+
+function getStatusLabel(status) {
+    switch (status) {
+        case 'away':
+            return t('room.statusAway');
+        case 'dnd':
+            return t('room.statusDnd');
+        case 'in-call':
+            return t('room.statusInCall');
+        default:
+            return t('room.statusAvailable');
     }
 }
 
@@ -3692,9 +3731,19 @@ function renderUserList() {
             });
         }
 
-        // Username span
+        // Username, with the status below unless available
+        const status = userStatuses.get(user) || 'available';
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'user-name';
         const nameSpan = document.createElement('span');
         nameSpan.textContent = user;
+        nameDiv.appendChild(nameSpan);
+        if (status !== 'available') {
+            const statusSpan = document.createElement('span');
+            statusSpan.className = 'user-status';
+            statusSpan.textContent = getStatusLabel(status);
+            nameDiv.appendChild(statusSpan);
+        }
 
         // Private message button
         const messageBtn = document.createElement('button');
@@ -3765,8 +3814,14 @@ function renderUserList() {
         for (let i = 0; i < user.length; i++) hash = user.charCodeAt(i) + ((hash << 5) - hash);
         avatarDiv.style.background = avatarColors[Math.abs(hash) % avatarColors.length];
 
+        if (status === 'available') avatarDiv.title = getStatusLabel(status);
+        const statusDot = document.createElement('i');
+        statusDot.className = 'status-dot';
+        statusDot.dataset.status = status;
+        avatarDiv.appendChild(statusDot);
+
         li.appendChild(avatarDiv);
-        li.appendChild(nameSpan);
+        li.appendChild(nameDiv);
         li.appendChild(messageBtn);
         li.appendChild(sendFileBtn);
         li.appendChild(actionBtnEl);
@@ -4197,11 +4252,13 @@ function closePrivateChat() {
     if (privateEmojiPicker) privateEmojiPicker.classList.remove('show');
 }
 
-// Update the online/offline status label in the DM header
+// Update the status label in the DM header
 function updatePrivateChatStatus(user) {
     if (!privateChatStatus) return;
     const online = allConnectedUsers.includes(user);
-    privateChatStatus.textContent = online ? t('chat.online') : t('chat.offline');
+    const status = userStatuses.get(user) || 'available';
+    const onlineLabel = status === 'available' ? t('chat.online') : getStatusLabel(status);
+    privateChatStatus.textContent = online ? onlineLabel : t('chat.offline');
     privateChatStatus.classList.toggle('offline', !online);
     updateConfirmPopup();
 }

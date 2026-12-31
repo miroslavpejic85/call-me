@@ -54,7 +54,13 @@
         "callDeclined": "رفض __username__ المكالمة",
         "callBusy": "__username__ في مكالمة أخرى",
         "callTimeout": "لا يوجد رد من __username__",
-        "usersOnline": "__count__ مستخدم(ين) متصل"
+        "usersOnline": "__count__ مستخدم(ين) متصل",
+        "myStatus": "حالتي",
+        "statusAvailable": "متاح",
+        "statusAway": "بالخارج",
+        "statusDnd": "عدم الإزعاج",
+        "statusInCall": "في مكالمة",
+        "callDnd": "__username__ لا يرغب في الإزعاج"
     },
     "invite": {
         "title": "غرفتك جاهزة",

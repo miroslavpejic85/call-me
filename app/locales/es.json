@@ -54,7 +54,13 @@
         "callDeclined": "__username__ rechazó la llamada",
         "callBusy": "__username__ está en otra llamada",
         "callTimeout": "Sin respuesta de __username__",
-        "usersOnline": "__count__ usuario(s) en línea"
+        "usersOnline": "__count__ usuario(s) en línea",
+        "myStatus": "Mi estado",
+        "statusAvailable": "Disponible",
+        "statusAway": "Ausente",
+        "statusDnd": "No molestar",
+        "statusInCall": "En una llamada",
+        "callDnd": "__username__ no quiere que le molesten"
     },
     "invite": {
         "title": "Tu sala está lista",

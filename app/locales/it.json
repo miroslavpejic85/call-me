@@ -54,7 +54,13 @@
         "callDeclined": "__username__ ha rifiutato la chiamata",
         "callBusy": "__username__ è in un'altra chiamata",
         "callTimeout": "Nessuna risposta da __username__",
-        "usersOnline": "__count__ utente/i online"
+        "usersOnline": "__count__ utente/i online",
+        "myStatus": "Il mio stato",
+        "statusAvailable": "Disponibile",
+        "statusAway": "Assente",
+        "statusDnd": "Non disturbare",
+        "statusInCall": "In chiamata",
+        "callDnd": "__username__ non vuole essere disturbato"
     },
     "invite": {
         "title": "La tua stanza è pronta",

@@ -54,7 +54,13 @@
         "callDeclined": "__username__ が通話を拒否しました",
         "callBusy": "__username__ は他の通話中です",
         "callTimeout": "__username__ から応答がありません",
-        "usersOnline": "__count__ 人のユーザーがオンライン"
+        "usersOnline": "__count__ 人のユーザーがオンライン",
+        "myStatus": "自分のステータス",
+        "statusAvailable": "対応可能",
+        "statusAway": "退席中",
+        "statusDnd": "取り込み中",
+        "statusInCall": "通話中",
+        "callDnd": "__username__ は現在取り込み中です"
     },
     "invite": {
         "title": "ルームの準備ができました",
