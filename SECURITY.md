@@ -17,13 +17,13 @@ Thanks in advance for your support to make our products safer!
 
 ## 🙏 Acknowledgements
 
-We would like to extend our gratitude to the following individuals for their responsible disclosure of security vulnerabilities:
+We would like to extend our gratitude to the following individuals for their responsible disclosure of security vulnerabilities, grouped by year of acknowledgement (most recent first):
 
-| Name                | Contact                                  |
-| ------------------- | ---------------------------------------- |
-| `Vishal Shukla`     | [GitHub](https://github.com/shukla304)   |
-| `Kundaliya Dhruvil` | [GitHub](https://github.com/d4ruvil)     |
-| `skeletonsec`       | [GitHub](https://github.com/skeletonsec) |
-| `ooclaar`           | [GitHib](https://github.com/ooclaar)     |
+### 2026
+
+- [ooclaar](https://github.com/ooclaar)
+- [skeletonsec](https://github.com/skeletonsec)
+- [Kundaliya Dhruvil](https://github.com/d4ruvil)
+- [Vishal Shukla](https://github.com/shukla304)
 
 Their dedication to security has contributed to the continuous improvement of our systems, ensuring the safety and privacy of our users and data.
