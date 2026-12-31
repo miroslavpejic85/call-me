@@ -67,6 +67,12 @@ const clearChatBtn = document.getElementById('clearChatBtn');
 const privateChatPanel = document.getElementById('privateChatPanel');
 const privateChatCloseBtn = document.getElementById('privateChatCloseBtn');
 const privateChatClearBtn = document.getElementById('privateChatClearBtn');
+const privateChatClearWrapper = document.getElementById('privateChatClearWrapper');
+const privateChatClearPopup = document.getElementById('privateChatClearPopup');
+const privateChatClearPeer = document.getElementById('privateChatClearPeer');
+const privateChatClearPeerLabel = document.getElementById('privateChatClearPeerLabel');
+const privateChatClearCancelBtn = document.getElementById('privateChatClearCancelBtn');
+const privateChatClearConfirmBtn = document.getElementById('privateChatClearConfirmBtn');
 const privateChatSaveBtn = document.getElementById('privateChatSaveBtn');
 const privateChatAvatar = document.getElementById('privateChatAvatar');
 const privateChatWith = document.getElementById('privateChatWith');
@@ -1067,6 +1073,9 @@ function handleMessage(data) {
         case 'privateChat':
             handleIncomingPrivateChat(data);
             break;
+        case 'privateChatClear':
+            handlePrivateChatClear(data);
+            break;
         case 'privateChatFailed':
             handlePrivateChatFailed(data);
             break;
@@ -1226,6 +1235,9 @@ function handleListeners() {
                 emojiPicker.classList.remove('show');
             }
         });
+
+        // Hide private chat clear popup when clicking outside
+        handleClickOutside(privateChatClearWrapper, privateChatClearBtn, closePrivateChatClearPopup);
 
         // Hide private chat emoji picker when clicking outside
         if (privateEmojiPicker && privateEmojiBtn) {
@@ -3990,6 +4002,7 @@ function setPrivateChatAvatar(user) {
 
 // Open the private chat panel for a specific user
 function openPrivateChat(user) {
+    closePrivateChatClearPopup();
     currentPrivateChatUser = user;
 
     // Clear unread for this user
@@ -4011,6 +4024,7 @@ function openPrivateChat(user) {
 
 // Close the private chat panel
 function closePrivateChat() {
+    closePrivateChatClearPopup();
     currentPrivateChatUser = null;
     if (privateChatPanel) privateChatPanel.classList.remove('active');
     if (privateEmojiPicker) privateEmojiPicker.classList.remove('show');
@@ -4022,6 +4036,7 @@ function updatePrivateChatStatus(user) {
     const online = allConnectedUsers.includes(user);
     privateChatStatus.textContent = online ? t('chat.online') : t('chat.offline');
     privateChatStatus.classList.toggle('offline', !online);
+    updatePrivateChatClearPeer(user);
 }
 
 // Render the full message thread for a user
@@ -4154,10 +4169,15 @@ function handleSavePrivateChatClick() {
     toast(t('chat.savedAs', { filename: fileName }), 'success', 'top', 3000);
 }
 
-// Handle clear private chat button click
+// Toggle the clear confirmation popup next to the clear button
 function handleClearPrivateChatClick() {
     const user = currentPrivateChatUser;
     if (!user) return;
+
+    if (privateChatClearPopup.classList.contains('show')) {
+        closePrivateChatClearPopup();
+        return;
+    }
 
     const messages = privateChats.get(user) || [];
     if (messages.length === 0) {
@@ -4165,31 +4185,60 @@ function handleClearPrivateChatClick() {
         return;
     }
 
-    Swal.fire({
-        heightAuto: false,
-        scrollbarPadding: false,
-        position: 'center',
-        icon: 'question',
-        title: t('chat.clearTitle'),
-        text: t('chat.clearConfirm'),
-        showCancelButton: true,
-        confirmButtonText: t('chat.clearConfirmYes'),
-        cancelButtonText: t('settings.cancel'),
-        confirmButtonColor: '#dc3545',
-        cancelButtonColor: '#6c757d',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // Clear the stored thread and unread count for this user
-            privateChats.set(user, []);
-            privateUnread.set(user, 0);
+    privateChatClearPeer.checked = false;
+    updatePrivateChatClearPeer(user);
+    privateChatClearPopup.classList.add('show');
+    privateChatClearBtn.setAttribute('aria-expanded', 'true');
+    privateChatClearCancelBtn.focus();
+}
 
-            // Re-render the empty thread and refresh user list badges
-            renderPrivateChat(user);
-            renderUserList();
+function closePrivateChatClearPopup() {
+    privateChatClearPopup.classList.remove('show');
+    privateChatClearBtn.setAttribute('aria-expanded', 'false');
+}
 
-            toast(t('chat.cleared'), 'success', 'top', 2000);
-        }
-    });
+// The peer's copy lives in their browser, so it can only be cleared while they are online
+function updatePrivateChatClearPeer(user) {
+    const online = allConnectedUsers.includes(user);
+    privateChatClearPeer.disabled = !online;
+    if (!online) privateChatClearPeer.checked = false;
+    privateChatClearPeer.parentElement.classList.toggle('disabled', !online);
+    privateChatClearPeerLabel.textContent = online
+        ? t('chat.clearForPeer', { username: user })
+        : t('chat.userOffline', { username: user });
+}
+
+// Clear the open private chat, optionally deleting own messages on the peer side too
+function confirmClearPrivateChat() {
+    const user = currentPrivateChatUser;
+    if (!user) return;
+
+    if (privateChatClearPeer.checked) {
+        socket.emit('message', { type: 'privateChatClear', to: user });
+    }
+    closePrivateChatClearPopup();
+
+    privateChats.set(user, []);
+    privateUnread.set(user, 0);
+    renderPrivateChat(user);
+    renderUserList();
+
+    toast(t('chat.cleared'), 'success', 'top', 2000);
+}
+
+// The peer deleted the messages they sent: remove them here, keeping our own
+function handlePrivateChatClear(data) {
+    const { from } = data;
+    const messages = privateChats.get(from) || [];
+    const remaining = messages.filter((m) => m.isSelf);
+    if (remaining.length === messages.length) return;
+
+    privateChats.set(from, remaining);
+    privateUnread.set(from, 0);
+    if (currentPrivateChatUser === from) renderPrivateChat(from);
+    renderUserList();
+
+    toast(t('chat.clearedByPeer', { username: from }), 'info', 'top', 3000);
 }
 
 // Private chat form handler
@@ -4217,7 +4266,14 @@ if (privateChatForm && privateChatInput) {
 }
 
 if (privateChatCloseBtn) privateChatCloseBtn.addEventListener('click', closePrivateChat);
-if (privateChatClearBtn) privateChatClearBtn.addEventListener('click', handleClearPrivateChatClick);
+privateChatClearBtn.addEventListener('click', handleClearPrivateChatClick);
+privateChatClearCancelBtn.addEventListener('click', closePrivateChatClearPopup);
+privateChatClearConfirmBtn.addEventListener('click', confirmClearPrivateChat);
+privateChatClearWrapper.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !privateChatClearPopup.classList.contains('show')) return;
+    closePrivateChatClearPopup();
+    privateChatClearBtn.focus();
+});
 if (privateChatSaveBtn) privateChatSaveBtn.addEventListener('click', handleSavePrivateChatClick);
 
 // Private chat emoji picker

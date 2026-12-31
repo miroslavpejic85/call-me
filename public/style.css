@@ -2271,6 +2271,92 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     gap: var(--spacing-sm);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    /* Keep the clear popup above the messages */
+    position: relative;
+    z-index: 2;
+}
+
+.private-chat-clear {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.private-chat-clear-popup {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-end: 0;
+    width: min(290px, calc(100vw - 32px));
+    padding: var(--spacing-md);
+    background: var(--bg-secondary);
+    color: var(--text-color);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-xl);
+}
+
+.private-chat-clear-popup.show {
+    display: block;
+}
+
+.private-chat-clear-popup p {
+    margin: var(--spacing-sm) 0 12px;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.private-chat-clear-peer {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+    margin: 0 0 var(--spacing-md);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.private-chat-clear-peer input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--primary-color);
+    cursor: inherit;
+}
+
+.private-chat-clear-peer.disabled {
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+.private-chat-clear-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+}
+
+.private-chat-clear-actions .btn {
+    padding: 8px 12px;
+    font-size: var(--font-size-sm);
+    color: #ffffff;
+}
+
+.private-chat-clear-cancel {
+    background: var(--surface-control);
+    border: 1px solid var(--border-strong);
+}
+
+.private-chat-clear-cancel:hover {
+    background: var(--surface-control-hover);
+}
+
+.private-chat-clear-confirm {
+    background: var(--danger-solid);
+    border: none;
+}
+
+.private-chat-clear-confirm:hover {
+    background: var(--danger-solid-hover);
 }
 
 .private-chat-title {

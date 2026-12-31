@@ -854,6 +854,9 @@ function handleConnection(socket) {
                 data.from = socket.username || 'Anonymous';
                 handlePrivateChatMessage(data);
                 break;
+            case 'privateChatClear':
+                handlePrivateChatClear(data);
+                break;
             case 'pushSubscription':
                 handlePushSubscription(data);
                 break;
@@ -1357,6 +1360,22 @@ function handleConnection(socket) {
             text: text,
             timestamp: Date.now(),
         });
+    }
+
+    // Function to ask a private chat peer to delete the messages this user sent them
+    function handlePrivateChatClear(data) {
+        const { to } = data;
+        if (typeof to !== 'string') return;
+
+        const recipientSocket = users.get(roomKey(socket.room, to));
+
+        if (!recipientSocket) {
+            sendMsgTo(socket, { type: 'privateChatFailed', to });
+            return;
+        }
+
+        // `from` is always the signed-in user, so nobody can delete someone else's messages
+        sendMsgTo(recipientSocket, { type: 'privateChatClear', from: socket.username });
     }
 
     // Function to handle the closing of a connection

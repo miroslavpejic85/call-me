@@ -214,7 +214,9 @@
         "clearTitle": "Limpar mensagens do chat",
         "clearConfirm": "Tem certeza de que deseja limpar todas as mensagens do chat? Esta ação não pode ser desfeita",
         "clearConfirmYes": "Sim, limpar tudo",
-        "cleared": "Mensagens do chat limpas com sucesso"
+        "cleared": "Mensagens do chat limpas com sucesso",
+        "clearForPeer": "Apagar também as minhas mensagens para __username__",
+        "clearedByPeer": "__username__ apagou as próprias mensagens"
     },
     "api": {
         "unauthorized": "Acesso não autorizado",

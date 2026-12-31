@@ -214,7 +214,9 @@
         "clearTitle": "清除聊天消息",
         "clearConfirm": "确定要清除所有聊天消息吗？此操作无法撤销。",
         "clearConfirmYes": "是，全部清除",
-        "cleared": "聊天消息已成功清除"
+        "cleared": "聊天消息已成功清除",
+        "clearForPeer": "同时删除 __username__ 端我发送的消息",
+        "clearedByPeer": "__username__ 已删除其发送的消息"
     },
     "api": {
         "unauthorized": "未授权访问",

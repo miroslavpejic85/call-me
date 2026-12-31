@@ -214,7 +214,9 @@
         "clearTitle": "Cancella messaggi della chat",
         "clearConfirm": "Sei sicuro di voler cancellare tutti i messaggi della chat? Questa azione non può essere annullata",
         "clearConfirmYes": "Sì, cancella tutto",
-        "cleared": "Messaggi della chat cancellati correttamente"
+        "cleared": "Messaggi della chat cancellati correttamente",
+        "clearForPeer": "Elimina i miei messaggi anche per __username__",
+        "clearedByPeer": "__username__ ha eliminato i propri messaggi"
     },
     "api": {
         "unauthorized": "Accesso non autorizzato",

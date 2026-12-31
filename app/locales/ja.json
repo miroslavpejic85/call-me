@@ -214,7 +214,9 @@
         "clearTitle": "チャットメッセージをクリア",
         "clearConfirm": "すべてのチャットメッセージをクリアしますか？この操作は元に戻せません。",
         "clearConfirmYes": "はい、すべてクリア",
-        "cleared": "チャットメッセージを正常にクリアしました"
+        "cleared": "チャットメッセージを正常にクリアしました",
+        "clearForPeer": "__username__ 側の自分のメッセージも削除する",
+        "clearedByPeer": "__username__ が自分のメッセージを削除しました"
     },
     "api": {
         "unauthorized": "未承認のアクセス",

@@ -214,7 +214,9 @@
         "clearTitle": "Effacer les messages du chat",
         "clearConfirm": "Êtes-vous sûr de vouloir effacer tous les messages du chat ? Cette action est irréversible",
         "clearConfirmYes": "Oui, tout effacer",
-        "cleared": "Messages du chat effacés avec succès"
+        "cleared": "Messages du chat effacés avec succès",
+        "clearForPeer": "Supprimer aussi mes messages chez __username__",
+        "clearedByPeer": "__username__ a supprimé ses messages"
     },
     "api": {
         "unauthorized": "Accès non autorisé",

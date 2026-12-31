@@ -214,7 +214,9 @@
         "clearTitle": "Obriši chat poruke",
         "clearConfirm": "Jeste li sigurni da želite obrisati sve chat poruke? Ovu radnju nije moguće poništiti",
         "clearConfirmYes": "Da, obriši sve",
-        "cleared": "Chat poruke uspješno obrisane"
+        "cleared": "Chat poruke uspješno obrisane",
+        "clearForPeer": "Obriši moje poruke i kod korisnika __username__",
+        "clearedByPeer": "Korisnik __username__ obrisao je svoje poruke"
     },
     "api": {
         "unauthorized": "Neovlašten pristup",

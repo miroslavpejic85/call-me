@@ -218,7 +218,9 @@
         "clearTitle": "Clear Chat Messages",
         "clearConfirm": "Are you sure you want to clear all chat messages? This action cannot be undone",
         "clearConfirmYes": "Yes, Clear All",
-        "cleared": "Chat messages cleared successfully"
+        "cleared": "Chat messages cleared successfully",
+        "clearForPeer": "Also delete my messages for __username__",
+        "clearedByPeer": "__username__ deleted their messages"
     },
     "api": {
         "unauthorized": "Unauthorized access",
