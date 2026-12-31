@@ -216,7 +216,12 @@
         "clearConfirmYes": "はい、すべてクリア",
         "cleared": "チャットメッセージを正常にクリアしました",
         "clearForPeer": "__username__ 側の自分のメッセージも削除する",
-        "clearedByPeer": "__username__ が自分のメッセージを削除しました"
+        "clearedByPeer": "__username__ が自分のメッセージを削除しました",
+        "deleteMessage": "メッセージを削除",
+        "deleteConfirm": "このメッセージを削除しますか？この操作は元に戻せません。",
+        "delete": "削除",
+        "deleteForPeer": "__username__ 側でも削除する",
+        "deleteForEveryone": "全員の画面からも削除する"
     },
     "api": {
         "unauthorized": "未承認のアクセス",

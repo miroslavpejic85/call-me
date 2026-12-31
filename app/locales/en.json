@@ -220,7 +220,12 @@
         "clearConfirmYes": "Yes, Clear All",
         "cleared": "Chat messages cleared successfully",
         "clearForPeer": "Also delete my messages for __username__",
-        "clearedByPeer": "__username__ deleted their messages"
+        "clearedByPeer": "__username__ deleted their messages",
+        "deleteMessage": "Delete message",
+        "deleteConfirm": "Delete this message? This action cannot be undone",
+        "delete": "Delete",
+        "deleteForPeer": "Also delete for __username__",
+        "deleteForEveryone": "Also delete for everyone"
     },
     "api": {
         "unauthorized": "Unauthorized access",

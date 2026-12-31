@@ -216,7 +216,12 @@
         "clearConfirmYes": "Ja, alles löschen",
         "cleared": "Chat-Nachrichten erfolgreich gelöscht",
         "clearForPeer": "Meine Nachrichten auch bei __username__ löschen",
-        "clearedByPeer": "__username__ hat die eigenen Nachrichten gelöscht"
+        "clearedByPeer": "__username__ hat die eigenen Nachrichten gelöscht",
+        "deleteMessage": "Nachricht löschen",
+        "deleteConfirm": "Diese Nachricht löschen? Diese Aktion kann nicht rückgängig gemacht werden",
+        "delete": "Löschen",
+        "deleteForPeer": "Auch bei __username__ löschen",
+        "deleteForEveryone": "Auch für alle löschen"
     },
     "api": {
         "unauthorized": "Nicht autorisierter Zugriff",

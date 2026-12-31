@@ -216,7 +216,12 @@
         "clearConfirmYes": "نعم، امسح الكل",
         "cleared": "تم مسح رسائل الدردشة بنجاح",
         "clearForPeer": "حذف رسائلي أيضًا لدى __username__",
-        "clearedByPeer": "حذف __username__ رسائله"
+        "clearedByPeer": "حذف __username__ رسائله",
+        "deleteMessage": "حذف الرسالة",
+        "deleteConfirm": "هل تريد حذف هذه الرسالة؟ لا يمكن التراجع عن هذا الإجراء",
+        "delete": "حذف",
+        "deleteForPeer": "حذفها أيضًا لدى __username__",
+        "deleteForEveryone": "حذفها أيضًا لدى الجميع"
     },
     "api": {
         "unauthorized": "وصول غير مصرح به",

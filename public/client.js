@@ -67,12 +67,6 @@ const clearChatBtn = document.getElementById('clearChatBtn');
 const privateChatPanel = document.getElementById('privateChatPanel');
 const privateChatCloseBtn = document.getElementById('privateChatCloseBtn');
 const privateChatClearBtn = document.getElementById('privateChatClearBtn');
-const privateChatClearWrapper = document.getElementById('privateChatClearWrapper');
-const privateChatClearPopup = document.getElementById('privateChatClearPopup');
-const privateChatClearPeer = document.getElementById('privateChatClearPeer');
-const privateChatClearPeerLabel = document.getElementById('privateChatClearPeerLabel');
-const privateChatClearCancelBtn = document.getElementById('privateChatClearCancelBtn');
-const privateChatClearConfirmBtn = document.getElementById('privateChatClearConfirmBtn');
 const privateChatSaveBtn = document.getElementById('privateChatSaveBtn');
 const privateChatAvatar = document.getElementById('privateChatAvatar');
 const privateChatWith = document.getElementById('privateChatWith');
@@ -80,6 +74,14 @@ const privateChatStatus = document.getElementById('privateChatStatus');
 const privateChatMessages = document.getElementById('privateChatMessages');
 const privateChatForm = document.getElementById('privateChatForm');
 const privateChatInput = document.getElementById('privateChatInput');
+const confirmPopup = document.getElementById('confirmPopup');
+const confirmPopupTitle = document.getElementById('confirmPopupTitle');
+const confirmPopupText = document.getElementById('confirmPopupText');
+const confirmPopupPeer = document.getElementById('confirmPopupPeer');
+const confirmPopupPeerInput = document.getElementById('confirmPopupPeerInput');
+const confirmPopupPeerLabel = document.getElementById('confirmPopupPeerLabel');
+const confirmPopupCancelBtn = document.getElementById('confirmPopupCancelBtn');
+const confirmPopupConfirmBtn = document.getElementById('confirmPopupConfirmBtn');
 const privateEmojiBtn = document.getElementById('privateEmojiBtn');
 const privateEmojiPicker = document.getElementById('privateEmojiPicker');
 const videoSelect = document.getElementById('videoSelect');
@@ -192,8 +194,9 @@ let unreadMessages = 0;
 let currentTab = 'users';
 
 // Private chat (direct message) state
-const privateChats = new Map(); // username -> [{ from, text, timestamp, isSelf }]
+const privateChats = new Map(); // username -> [{ id, from, text, timestamp, isSelf }]
 const privateUnread = new Map(); // username -> unread count
+const privateMessageElements = new WeakMap(); // message -> its element in the open DM thread
 let currentPrivateChatUser = null; // username of open DM thread, or null
 
 // Last known media status of the peer, also needed once their stream connects
@@ -1073,6 +1076,12 @@ function handleMessage(data) {
         case 'privateChat':
             handleIncomingPrivateChat(data);
             break;
+        case 'chatDelete':
+            handleChatDelete(data);
+            break;
+        case 'privateChatDelete':
+            handlePrivateChatDelete(data);
+            break;
         case 'privateChatClear':
             handlePrivateChatClear(data);
             break;
@@ -1235,9 +1244,6 @@ function handleListeners() {
                 emojiPicker.classList.remove('show');
             }
         });
-
-        // Hide private chat clear popup when clicking outside
-        handleClickOutside(privateChatClearWrapper, privateChatClearBtn, closePrivateChatClearPopup);
 
         // Hide private chat emoji picker when clicking outside
         if (privateEmojiPicker && privateEmojiBtn) {
@@ -3505,6 +3511,7 @@ function setupDataChannel(channel) {
                 const url = URL.createObjectURL(blob);
 
                 addFileMessageToChat({
+                    id: incomingFileMeta.id,
                     from: connectedUser || 'Remote',
                     name: incomingFileMeta.name,
                     size: incomingFileMeta.size,
@@ -3535,7 +3542,7 @@ async function sendFileOverDataChannel(file) {
         return;
     }
 
-    const transferId = Date.now() + '-' + Math.random().toString(16).slice(2);
+    const transferId = createMessageId();
 
     const meta = {
         type: 'file-meta',
@@ -3584,6 +3591,7 @@ async function sendFileOverDataChannel(file) {
         const blobUrl = URL.createObjectURL(new Blob([arrayBuffer], { type: meta.mime }));
 
         addFileMessageToChat({
+            id: transferId,
             from: userName || t('chat.me'),
             name: file.name,
             size: file.size,
@@ -3925,8 +3933,9 @@ if (chatForm && chatInput) {
                 chatInput.value = '';
                 return;
             }
-            socket.emit('message', { type: 'chat', text });
-            addChatMessage({ from: userName || t('chat.me'), text, timestamp: Date.now() }, true);
+            const id = createMessageId();
+            socket.emit('message', { type: 'chat', id, text });
+            addChatMessage({ id, from: userName || t('chat.me'), text, timestamp: Date.now() }, true);
             chatInput.value = '';
         }
     });
@@ -3958,6 +3967,7 @@ function addChatMessage(msg, isSelf = false) {
     div.appendChild(userSpan);
     div.appendChild(textSpan);
     div.appendChild(timeSpan);
+    makeChatMessageDeletable(div, msg.id, msg.from);
     chatMessages.appendChild(div);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
@@ -3972,6 +3982,163 @@ function addChatMessage(msg, isSelf = false) {
         }
     }
 }
+
+// Id shared by all copies of a message, so that its sender can delete it everywhere
+function createMessageId() {
+    return Date.now() + '-' + Math.random().toString(16).slice(2);
+}
+
+// Unread messages are always the most recent received ones
+function isUnreadMessage(received, message, unread) {
+    const index = received.indexOf(message);
+    return index !== -1 && index >= received.length - unread;
+}
+
+function createDeleteMessageButton(onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chat-delete-btn';
+    button.title = t('chat.deleteMessage');
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.innerHTML = '<i class="fas fa-trash"></i>';
+    button.addEventListener('click', () => onClick(button));
+    return button;
+}
+
+// Add the delete button to a public chat message or file
+function makeChatMessageDeletable(element, id, from) {
+    if (id) element.dataset.messageId = id;
+    element.dataset.from = from;
+    element.appendChild(createDeleteMessageButton((button) => confirmDeleteChatMessage(element, button)));
+}
+
+// Ask to delete a public message: own messages can be deleted for everyone
+function confirmDeleteChatMessage(element, anchor) {
+    const isSelf = element.classList.contains('own-message');
+    toggleConfirmPopup({
+        anchor,
+        title: t('chat.deleteMessage'),
+        text: t('chat.deleteConfirm'),
+        confirmText: t('chat.delete'),
+        peer: isSelf ? { label: t('chat.deleteForEveryone'), checked: true } : null,
+        onConfirm: (alsoForEveryone) => {
+            if (alsoForEveryone) {
+                socket.emit('message', { type: 'chatDelete', id: element.dataset.messageId });
+            }
+            removeChatMessage(element);
+        },
+    });
+}
+
+function removeChatMessage(element) {
+    const received = Array.from(chatMessages.querySelectorAll('.chat-message:not(.own-message)'));
+    if (isUnreadMessage(received, element, unreadMessages)) {
+        unreadMessages--;
+        updateChatNotification();
+    }
+
+    const fileLink = element.querySelector('a[href^="blob:"]');
+    if (fileLink) URL.revokeObjectURL(fileLink.href);
+
+    element.remove();
+    updateConfirmPopup();
+    if (!thereAreChatMessages()) showChatEmptyState();
+}
+
+// A participant deleted a public message they sent
+function handleChatDelete(data) {
+    const { from, id } = data;
+    const element = Array.from(chatMessages.querySelectorAll('.chat-message:not(.own-message)')).find(
+        (el) => el.dataset.from === from && el.dataset.messageId === id
+    );
+    if (element) removeChatMessage(element);
+}
+
+// ---------------------------------------------------------------------------
+// Confirmation popup shown next to the button that opened it
+// ---------------------------------------------------------------------------
+
+let confirmPopupOptions = null; // options of the open popup, or null
+
+// Open the popup next to `anchor`, or close it if it is already open there.
+// `peer` adds a checkbox to also apply the action for others; with `peer.user` it requires
+// that user to be online, as their copy of the messages lives in their browser.
+function toggleConfirmPopup(options) {
+    const isSameAnchor = confirmPopupOptions?.anchor === options.anchor;
+    closeConfirmPopup();
+    if (isSameAnchor) return;
+
+    confirmPopupOptions = options;
+    confirmPopupTitle.textContent = options.title;
+    confirmPopupText.textContent = options.text;
+    confirmPopupConfirmBtn.textContent = options.confirmText;
+    confirmPopupPeer.hidden = !options.peer;
+    confirmPopupPeerInput.checked = Boolean(options.peer?.checked);
+
+    options.anchor.setAttribute('aria-expanded', 'true');
+    confirmPopup.classList.add('show');
+    updateConfirmPopup();
+    confirmPopupCancelBtn.focus({ preventScroll: true });
+}
+
+function closeConfirmPopup() {
+    if (!confirmPopupOptions) return;
+    confirmPopupOptions.anchor.setAttribute('aria-expanded', 'false');
+    confirmPopupOptions = null;
+    confirmPopup.classList.remove('show');
+}
+
+// Keep the open popup in sync with its button position and the peer presence
+function updateConfirmPopup() {
+    if (!confirmPopupOptions) return;
+    const { anchor, peer } = confirmPopupOptions;
+
+    if (!anchor.isConnected) {
+        closeConfirmPopup();
+        return;
+    }
+
+    if (peer) {
+        const offline = Boolean(peer.user) && !allConnectedUsers.includes(peer.user);
+        if (offline) confirmPopupPeerInput.checked = false;
+        confirmPopupPeerInput.disabled = offline;
+        confirmPopupPeer.classList.toggle('disabled', offline);
+        confirmPopupPeerLabel.textContent = offline ? t('chat.userOffline', { username: peer.user }) : peer.label;
+    }
+
+    const gap = 8;
+    const rect = anchor.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = confirmPopup;
+    const fitsBelow = rect.bottom + gap + height + gap <= window.innerHeight;
+    const top = fitsBelow ? rect.bottom + gap : rect.top - gap - height;
+    const clamp = (value, max) => Math.max(gap, Math.min(value, max - gap));
+    confirmPopup.style.top = `${clamp(top, window.innerHeight - height)}px`;
+    confirmPopup.style.left = `${clamp(rect.right - width, window.innerWidth - width)}px`;
+}
+
+confirmPopupCancelBtn.addEventListener('click', () => {
+    const anchor = confirmPopupOptions?.anchor;
+    closeConfirmPopup();
+    anchor?.focus({ preventScroll: true });
+});
+confirmPopupConfirmBtn.addEventListener('click', () => {
+    if (!confirmPopupOptions) return;
+    const { peer, onConfirm } = confirmPopupOptions;
+    const alsoForPeer = Boolean(peer) && confirmPopupPeerInput.checked;
+    closeConfirmPopup();
+    onConfirm(alsoForPeer);
+});
+// Clicks in the popup must not count as clicks outside the sidebar, which would close it on mobile
+confirmPopup.addEventListener('click', (e) => e.stopPropagation());
+document.addEventListener('click', (e) => {
+    if (confirmPopupOptions && !confirmPopupOptions.anchor.contains(e.target)) closeConfirmPopup();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && confirmPopupOptions) confirmPopupCancelBtn.click();
+});
+window.addEventListener('resize', updateConfirmPopup);
+document.addEventListener('scroll', updateConfirmPopup, true);
 
 // ---------------------------------------------------------------------------
 // Private chat (direct message) — 1-to-1, server relayed, no call required
@@ -4002,7 +4169,7 @@ function setPrivateChatAvatar(user) {
 
 // Open the private chat panel for a specific user
 function openPrivateChat(user) {
-    closePrivateChatClearPopup();
+    closeConfirmPopup();
     currentPrivateChatUser = user;
 
     // Clear unread for this user
@@ -4024,7 +4191,7 @@ function openPrivateChat(user) {
 
 // Close the private chat panel
 function closePrivateChat() {
-    closePrivateChatClearPopup();
+    closeConfirmPopup();
     currentPrivateChatUser = null;
     if (privateChatPanel) privateChatPanel.classList.remove('active');
     if (privateEmojiPicker) privateEmojiPicker.classList.remove('show');
@@ -4036,13 +4203,14 @@ function updatePrivateChatStatus(user) {
     const online = allConnectedUsers.includes(user);
     privateChatStatus.textContent = online ? t('chat.online') : t('chat.offline');
     privateChatStatus.classList.toggle('offline', !online);
-    updatePrivateChatClearPeer(user);
+    updateConfirmPopup();
 }
 
 // Render the full message thread for a user
 function renderPrivateChat(user) {
     if (!privateChatMessages) return;
     privateChatMessages.innerHTML = '';
+    updateConfirmPopup();
 
     const messages = privateChats.get(user) || [];
     if (messages.length === 0) {
@@ -4083,6 +4251,9 @@ function appendPrivateChatMessage(m) {
     div.appendChild(userSpan);
     div.appendChild(textSpan);
     div.appendChild(timeSpan);
+    const user = currentPrivateChatUser;
+    div.appendChild(createDeleteMessageButton((button) => confirmDeletePrivateMessage(user, m, button)));
+    privateMessageElements.set(m, div);
     privateChatMessages.appendChild(div);
     privateChatMessages.scrollTop = privateChatMessages.scrollHeight;
 }
@@ -4096,10 +4267,10 @@ function storePrivateMessage(user, message) {
 
 // Handle an incoming private chat message from another user
 function handleIncomingPrivateChat(data) {
-    const { from, text, timestamp } = data;
+    const { id, from, text, timestamp } = data;
     if (!from || typeof text !== 'string') return;
 
-    const message = { from, text, timestamp: timestamp || Date.now(), isSelf: false };
+    const message = { id, from, text, timestamp: timestamp || Date.now(), isSelf: false };
     storePrivateMessage(from, message);
 
     const isOpen = currentPrivateChatUser === from && privateChatPanel.classList.contains('active');
@@ -4169,15 +4340,10 @@ function handleSavePrivateChatClick() {
     toast(t('chat.savedAs', { filename: fileName }), 'success', 'top', 3000);
 }
 
-// Toggle the clear confirmation popup next to the clear button
+// Handle clear private chat button click
 function handleClearPrivateChatClick() {
     const user = currentPrivateChatUser;
     if (!user) return;
-
-    if (privateChatClearPopup.classList.contains('show')) {
-        closePrivateChatClearPopup();
-        return;
-    }
 
     const messages = privateChats.get(user) || [];
     if (messages.length === 0) {
@@ -4185,45 +4351,71 @@ function handleClearPrivateChatClick() {
         return;
     }
 
-    privateChatClearPeer.checked = false;
-    updatePrivateChatClearPeer(user);
-    privateChatClearPopup.classList.add('show');
-    privateChatClearBtn.setAttribute('aria-expanded', 'true');
-    privateChatClearCancelBtn.focus();
+    toggleConfirmPopup({
+        anchor: privateChatClearBtn,
+        title: t('chat.clearTitle'),
+        text: t('chat.clearConfirm'),
+        confirmText: t('chat.clearConfirmYes'),
+        peer: { label: t('chat.clearForPeer', { username: user }), checked: false, user },
+        onConfirm: (alsoForPeer) => {
+            if (alsoForPeer) {
+                socket.emit('message', { type: 'privateChatClear', to: user });
+            }
+
+            privateChats.set(user, []);
+            privateUnread.set(user, 0);
+            renderPrivateChat(user);
+            renderUserList();
+
+            toast(t('chat.cleared'), 'success', 'top', 2000);
+        },
+    });
 }
 
-function closePrivateChatClearPopup() {
-    privateChatClearPopup.classList.remove('show');
-    privateChatClearBtn.setAttribute('aria-expanded', 'false');
+// Ask to delete a private message: own messages can be deleted on the peer side too
+function confirmDeletePrivateMessage(user, message, anchor) {
+    toggleConfirmPopup({
+        anchor,
+        title: t('chat.deleteMessage'),
+        text: t('chat.deleteConfirm'),
+        confirmText: t('chat.delete'),
+        peer: message.isSelf ? { label: t('chat.deleteForPeer', { username: user }), checked: true, user } : null,
+        onConfirm: (alsoForPeer) => {
+            if (alsoForPeer) {
+                socket.emit('message', { type: 'privateChatDelete', to: user, id: message.id });
+            }
+            removePrivateMessage(user, message);
+        },
+    });
 }
 
-// The peer's copy lives in their browser, so it can only be cleared while they are online
-function updatePrivateChatClearPeer(user) {
-    const online = allConnectedUsers.includes(user);
-    privateChatClearPeer.disabled = !online;
-    if (!online) privateChatClearPeer.checked = false;
-    privateChatClearPeer.parentElement.classList.toggle('disabled', !online);
-    privateChatClearPeerLabel.textContent = online
-        ? t('chat.clearForPeer', { username: user })
-        : t('chat.userOffline', { username: user });
-}
-
-// Clear the open private chat, optionally deleting own messages on the peer side too
-function confirmClearPrivateChat() {
-    const user = currentPrivateChatUser;
-    if (!user) return;
-
-    if (privateChatClearPeer.checked) {
-        socket.emit('message', { type: 'privateChatClear', to: user });
+// Remove a single message from a private thread
+function removePrivateMessage(user, message) {
+    const messages = privateChats.get(user) || [];
+    const unread = privateUnread.get(user) || 0;
+    const received = messages.filter((m) => !m.isSelf);
+    if (isUnreadMessage(received, message, unread)) {
+        privateUnread.set(user, unread - 1);
+        renderUserList();
     }
-    closePrivateChatClearPopup();
 
-    privateChats.set(user, []);
-    privateUnread.set(user, 0);
-    renderPrivateChat(user);
-    renderUserList();
+    const remaining = messages.filter((m) => m !== message);
+    privateChats.set(user, remaining);
+    if (currentPrivateChatUser !== user) return;
 
-    toast(t('chat.cleared'), 'success', 'top', 2000);
+    if (remaining.length === 0) {
+        renderPrivateChat(user);
+    } else {
+        privateMessageElements.get(message)?.remove();
+        updateConfirmPopup();
+    }
+}
+
+// The peer deleted a message they sent
+function handlePrivateChatDelete(data) {
+    const { from, id } = data;
+    const message = (privateChats.get(from) || []).find((m) => !m.isSelf && m.id && m.id === id);
+    if (message) removePrivateMessage(from, message);
 }
 
 // The peer deleted the messages they sent: remove them here, keeping our own
@@ -4256,9 +4448,10 @@ if (privateChatForm && privateChatInput) {
             return;
         }
 
-        socket.emit('message', { type: 'privateChat', to, text });
+        const id = createMessageId();
+        socket.emit('message', { type: 'privateChat', id, to, text });
 
-        const message = { from: userName || t('chat.me'), text, timestamp: Date.now(), isSelf: true };
+        const message = { id, from: userName || t('chat.me'), text, timestamp: Date.now(), isSelf: true };
         storePrivateMessage(to, message);
         appendPrivateChatMessage(message);
         privateChatInput.value = '';
@@ -4267,13 +4460,6 @@ if (privateChatForm && privateChatInput) {
 
 if (privateChatCloseBtn) privateChatCloseBtn.addEventListener('click', closePrivateChat);
 privateChatClearBtn.addEventListener('click', handleClearPrivateChatClick);
-privateChatClearCancelBtn.addEventListener('click', closePrivateChatClearPopup);
-privateChatClearConfirmBtn.addEventListener('click', confirmClearPrivateChat);
-privateChatClearWrapper.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !privateChatClearPopup.classList.contains('show')) return;
-    closePrivateChatClearPopup();
-    privateChatClearBtn.focus();
-});
 if (privateChatSaveBtn) privateChatSaveBtn.addEventListener('click', handleSavePrivateChatClick);
 
 // Private chat emoji picker
@@ -4309,7 +4495,7 @@ function initPrivateEmojiPicker() {
 }
 
 // Add a file message entry into the chat with download link
-function addFileMessageToChat({ from, name, size, url, isSelf }) {
+function addFileMessageToChat({ id, from, name, size, url, isSelf }) {
     if (!chatMessages) return;
 
     const div = document.createElement('div');
@@ -4340,6 +4526,7 @@ function addFileMessageToChat({ from, name, size, url, isSelf }) {
     div.appendChild(userSpan);
     div.appendChild(linkSpan);
     div.appendChild(timeSpan);
+    makeChatMessageDeletable(div, id, from);
     chatMessages.appendChild(div);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 

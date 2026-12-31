@@ -52,7 +52,7 @@ href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 - `Initiate video calls` by clicking the call button next to a recipient’s username.
 - `Switch between cameras, microphones, and speakers` during a call.
 - `Chat in real time` with participants.
-- `Clear a private chat` for yourself, and optionally delete your messages on the other side too.
+- `Delete chat messages` one by one in public and private chats, or clear a whole private chat, optionally on the other side too.
 - `Hide your video` feed when needed.
 - `Customize the room background` with built-in images or one uploaded from your device.
 - `Toggle your microphone` (mute/unmute).

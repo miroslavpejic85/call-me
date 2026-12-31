@@ -2271,22 +2271,13 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     gap: var(--spacing-sm);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    /* Keep the clear popup above the messages */
-    position: relative;
-    z-index: 2;
 }
 
-.private-chat-clear {
-    position: relative;
-    flex-shrink: 0;
-}
-
-.private-chat-clear-popup {
+.confirm-popup {
     display: none;
-    position: absolute;
-    top: calc(100% + 8px);
-    inset-inline-end: 0;
-    width: min(290px, calc(100vw - 32px));
+    position: fixed;
+    z-index: 1050;
+    width: min(290px, calc(100vw - 16px));
     padding: var(--spacing-md);
     background: var(--bg-secondary);
     color: var(--text-color);
@@ -2295,17 +2286,17 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     box-shadow: var(--shadow-xl);
 }
 
-.private-chat-clear-popup.show {
+.confirm-popup.show {
     display: block;
 }
 
-.private-chat-clear-popup p {
+.confirm-popup p {
     margin: var(--spacing-sm) 0 12px;
     font-size: var(--font-size-sm);
     color: var(--text-secondary);
 }
 
-.private-chat-clear-peer {
+.confirm-popup-peer {
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-sm);
@@ -2315,7 +2306,11 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     overflow-wrap: anywhere;
 }
 
-.private-chat-clear-peer input {
+.confirm-popup-peer[hidden] {
+    display: none;
+}
+
+.confirm-popup-peer input {
     flex-shrink: 0;
     width: 16px;
     height: 16px;
@@ -2324,38 +2319,38 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     cursor: inherit;
 }
 
-.private-chat-clear-peer.disabled {
+.confirm-popup-peer.disabled {
     color: var(--text-muted);
     cursor: not-allowed;
 }
 
-.private-chat-clear-actions {
+.confirm-popup-actions {
     display: flex;
     justify-content: flex-end;
     gap: var(--spacing-sm);
 }
 
-.private-chat-clear-actions .btn {
+.confirm-popup-actions .btn {
     padding: 8px 12px;
     font-size: var(--font-size-sm);
     color: #ffffff;
 }
 
-.private-chat-clear-cancel {
+.confirm-popup-cancel {
     background: var(--surface-control);
     border: 1px solid var(--border-strong);
 }
 
-.private-chat-clear-cancel:hover {
+.confirm-popup-cancel:hover {
     background: var(--surface-control-hover);
 }
 
-.private-chat-clear-confirm {
+.confirm-popup-confirm {
     background: var(--danger-solid);
     border: none;
 }
 
-.private-chat-clear-confirm:hover {
+.confirm-popup-confirm:hover {
     background: var(--danger-solid-hover);
 }
 
@@ -2984,6 +2979,40 @@ body:has(#userSidebar.active) #roomPage > .room-controls #sidebarBtn {
     font-size: var(--font-size-xs);
     margin-left: 0.5em;
     float: right;
+}
+
+.chat-message .chat-delete-btn {
+    float: right;
+    margin-left: 0.5em;
+    padding: 2px 6px;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    opacity: 0;
+    transition:
+        opacity var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.chat-message:hover .chat-delete-btn,
+.chat-message .chat-delete-btn:focus-visible,
+.chat-message .chat-delete-btn[aria-expanded='true'] {
+    opacity: 1;
+}
+
+.chat-message .chat-delete-btn:hover,
+.chat-message .chat-delete-btn[aria-expanded='true'] {
+    color: var(--danger-color);
+}
+
+/* Touch screens have no hover to reveal the button */
+@media (hover: none) {
+    .chat-message .chat-delete-btn {
+        opacity: 1;
+        padding: 6px 10px;
+    }
 }
 
 /* Modern Chat Form */

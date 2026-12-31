@@ -216,7 +216,12 @@
         "clearConfirmYes": "是，全部清除",
         "cleared": "聊天消息已成功清除",
         "clearForPeer": "同时删除 __username__ 端我发送的消息",
-        "clearedByPeer": "__username__ 已删除其发送的消息"
+        "clearedByPeer": "__username__ 已删除其发送的消息",
+        "deleteMessage": "删除消息",
+        "deleteConfirm": "确定要删除这条消息吗？此操作无法撤销。",
+        "delete": "删除",
+        "deleteForPeer": "同时为 __username__ 删除",
+        "deleteForEveryone": "同时为所有人删除"
     },
     "api": {
         "unauthorized": "未授权访问",

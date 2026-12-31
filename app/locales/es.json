@@ -216,7 +216,12 @@
         "clearConfirmYes": "Sí, borrar todo",
         "cleared": "Mensajes del chat borrados correctamente",
         "clearForPeer": "Borrar también mis mensajes para __username__",
-        "clearedByPeer": "__username__ ha borrado sus mensajes"
+        "clearedByPeer": "__username__ ha borrado sus mensajes",
+        "deleteMessage": "Borrar mensaje",
+        "deleteConfirm": "¿Borrar este mensaje? Esta acción no se puede deshacer",
+        "delete": "Borrar",
+        "deleteForPeer": "Borrar también para __username__",
+        "deleteForEveryone": "Borrar también para todos"
     },
     "api": {
         "unauthorized": "Acceso no autorizado",

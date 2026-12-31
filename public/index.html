@@ -809,54 +809,16 @@
                 >
                     <i class="fas fa-download"></i>
                 </button>
-                <div id="privateChatClearWrapper" class="private-chat-clear">
-                    <button
-                        type="button"
-                        id="privateChatClearBtn"
-                        class="btn btn-exit-sidebar"
-                        title="Clear chat"
-                        data-i18n-title="chat.clearTitle"
-                        aria-haspopup="dialog"
-                        aria-expanded="false"
-                        aria-controls="privateChatClearPopup"
-                    >
-                        <i class="fas fa-trash"></i>
-                    </button>
-                    <div
-                        id="privateChatClearPopup"
-                        class="private-chat-clear-popup"
-                        role="dialog"
-                        aria-labelledby="privateChatClearPopupTitle"
-                        aria-describedby="privateChatClearPopupText"
-                    >
-                        <strong id="privateChatClearPopupTitle" data-i18n="chat.clearTitle">Clear Chat Messages</strong>
-                        <p id="privateChatClearPopupText" data-i18n="chat.clearConfirm">
-                            Are you sure you want to clear all chat messages? This action cannot be undone
-                        </p>
-                        <label class="private-chat-clear-peer" for="privateChatClearPeer">
-                            <input type="checkbox" id="privateChatClearPeer" />
-                            <span id="privateChatClearPeerLabel"></span>
-                        </label>
-                        <div class="private-chat-clear-actions">
-                            <button
-                                type="button"
-                                id="privateChatClearCancelBtn"
-                                class="btn private-chat-clear-cancel"
-                                data-i18n="settings.cancel"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                id="privateChatClearConfirmBtn"
-                                class="btn private-chat-clear-confirm"
-                                data-i18n="chat.clearConfirmYes"
-                            >
-                                Yes, Clear All
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <button
+                    type="button"
+                    id="privateChatClearBtn"
+                    class="btn btn-exit-sidebar"
+                    title="Clear chat"
+                    data-i18n-title="chat.clearTitle"
+                    aria-haspopup="dialog"
+                >
+                    <i class="fas fa-trash"></i>
+                </button>
             </div>
             <div id="privateChatMessages" class="chat-messages"></div>
             <form id="privateChatForm" class="chat-form" autocomplete="off">
@@ -881,6 +843,33 @@
                 </button>
             </form>
             <div id="privateEmojiPicker" class="emoji-picker-container"></div>
+        </div>
+
+        <!-- Confirmation popup shown next to the button that opened it -->
+        <div
+            id="confirmPopup"
+            class="confirm-popup"
+            role="dialog"
+            aria-labelledby="confirmPopupTitle"
+            aria-describedby="confirmPopupText"
+        >
+            <strong id="confirmPopupTitle"></strong>
+            <p id="confirmPopupText"></p>
+            <label id="confirmPopupPeer" class="confirm-popup-peer">
+                <input type="checkbox" id="confirmPopupPeerInput" />
+                <span id="confirmPopupPeerLabel"></span>
+            </label>
+            <div class="confirm-popup-actions">
+                <button
+                    type="button"
+                    id="confirmPopupCancelBtn"
+                    class="btn confirm-popup-cancel"
+                    data-i18n="settings.cancel"
+                >
+                    Cancel
+                </button>
+                <button type="button" id="confirmPopupConfirmBtn" class="btn confirm-popup-confirm"></button>
+            </div>
         </div>
 
         <!-- JavaScript libraries for WebSocket and custom client code -->

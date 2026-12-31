@@ -216,7 +216,12 @@
         "clearConfirmYes": "Da, obriši sve",
         "cleared": "Chat poruke uspješno obrisane",
         "clearForPeer": "Obriši moje poruke i kod korisnika __username__",
-        "clearedByPeer": "Korisnik __username__ obrisao je svoje poruke"
+        "clearedByPeer": "Korisnik __username__ obrisao je svoje poruke",
+        "deleteMessage": "Obriši poruku",
+        "deleteConfirm": "Obrisati ovu poruku? Ovu radnju nije moguće poništiti",
+        "delete": "Obriši",
+        "deleteForPeer": "Obriši i kod korisnika __username__",
+        "deleteForEveryone": "Obriši i za sve ostale"
     },
     "api": {
         "unauthorized": "Neovlašten pristup",

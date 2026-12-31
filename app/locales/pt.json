@@ -216,7 +216,12 @@
         "clearConfirmYes": "Sim, limpar tudo",
         "cleared": "Mensagens do chat limpas com sucesso",
         "clearForPeer": "Apagar também as minhas mensagens para __username__",
-        "clearedByPeer": "__username__ apagou as próprias mensagens"
+        "clearedByPeer": "__username__ apagou as próprias mensagens",
+        "deleteMessage": "Apagar mensagem",
+        "deleteConfirm": "Apagar esta mensagem? Esta ação não pode ser desfeita",
+        "delete": "Apagar",
+        "deleteForPeer": "Apagar também para __username__",
+        "deleteForEveryone": "Apagar também para todos"
     },
     "api": {
         "unauthorized": "Acesso não autorizado",

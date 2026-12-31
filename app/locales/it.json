@@ -216,7 +216,12 @@
         "clearConfirmYes": "Sì, cancella tutto",
         "cleared": "Messaggi della chat cancellati correttamente",
         "clearForPeer": "Elimina i miei messaggi anche per __username__",
-        "clearedByPeer": "__username__ ha eliminato i propri messaggi"
+        "clearedByPeer": "__username__ ha eliminato i propri messaggi",
+        "deleteMessage": "Elimina messaggio",
+        "deleteConfirm": "Eliminare questo messaggio? Questa azione non può essere annullata",
+        "delete": "Elimina",
+        "deleteForPeer": "Elimina anche per __username__",
+        "deleteForEveryone": "Elimina anche per tutti"
     },
     "api": {
         "unauthorized": "Accesso non autorizzato",

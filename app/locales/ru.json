@@ -216,7 +216,12 @@
         "clearConfirmYes": "Да, очистить всё",
         "cleared": "Сообщения чата успешно очищены",
         "clearForPeer": "Также удалить мои сообщения у __username__",
-        "clearedByPeer": "Пользователь __username__ удалил свои сообщения"
+        "clearedByPeer": "Пользователь __username__ удалил свои сообщения",
+        "deleteMessage": "Удалить сообщение",
+        "deleteConfirm": "Удалить это сообщение? Это действие нельзя отменить",
+        "delete": "Удалить",
+        "deleteForPeer": "Также удалить у __username__",
+        "deleteForEveryone": "Также удалить у всех"
     },
     "api": {
         "unauthorized": "Доступ запрещён",

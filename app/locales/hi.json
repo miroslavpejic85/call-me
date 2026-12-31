@@ -216,7 +216,12 @@
         "clearConfirmYes": "हाँ, सब साफ़ करें",
         "cleared": "चैट संदेश सफलतापूर्वक साफ़ किए गए",
         "clearForPeer": "__username__ के लिए भी मेरे संदेश हटाएँ",
-        "clearedByPeer": "__username__ ने अपने संदेश हटा दिए"
+        "clearedByPeer": "__username__ ने अपने संदेश हटा दिए",
+        "deleteMessage": "संदेश हटाएँ",
+        "deleteConfirm": "यह संदेश हटाएँ? इस क्रिया को वापस नहीं किया जा सकता।",
+        "delete": "हटाएँ",
+        "deleteForPeer": "__username__ के लिए भी हटाएँ",
+        "deleteForEveryone": "सभी के लिए भी हटाएँ"
     },
     "api": {
         "unauthorized": "अनधिकृत पहुँच",
