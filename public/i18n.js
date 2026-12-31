@@ -152,7 +152,8 @@ function t(key, replacements = {}) {
 
     // Replace placeholders in the translation
     return Object.entries(replacements).reduce(
-        (str, [placeholder, replacement]) => str.replace(new RegExp(`__${placeholder}__`, 'g'), replacement),
+        (str, [placeholder, replacement]) =>
+            str.replace(new RegExp(`__${placeholder}__`, 'g'), () => String(replacement)),
         raw
     );
 }

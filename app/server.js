@@ -7,7 +7,8 @@ const dotenv = require('dotenv').config();
 const Sentry = require('@sentry/node');
 const sentryEnabled = process.env.SENTRY_ENABLED === 'true';
 const sentryDsn = process.env.SENTRY_DSN;
-const sentryTracesSampleRate = parseFloat(process.env.SENTRY_TRACES_SAMPLE_RATE) || 0.5;
+const parsedSentryTracesSampleRate = parseFloat(process.env.SENTRY_TRACES_SAMPLE_RATE);
+const sentryTracesSampleRate = Number.isFinite(parsedSentryTracesSampleRate) ? parsedSentryTracesSampleRate : 0.5;
 
 if (sentryEnabled && sentryDsn && sentryDsn !== '') {
     Sentry.init({
@@ -173,9 +174,9 @@ const config = {
     rateLimitMax: parseInt(process.env.RATE_LIMIT_MAX, 10) || 300,
     hostPasswordRateLimitWindowMs: parsePositiveInt(process.env.HOST_PASSWORD_RATE_LIMIT_WINDOW_MS, 60 * 1000),
     hostPasswordRateLimitMax: parseNonNegativeInt(process.env.HOST_PASSWORD_RATE_LIMIT_MAX, 5),
-    socketMaxConnectionsPerIp: parseInt(process.env.SOCKET_MAX_CONNECTIONS_PER_IP, 10) || 20,
-    socketRateLimitWindowMs: parseInt(process.env.SOCKET_RATE_LIMIT_WINDOW_MS, 10) || 10 * 1000,
-    socketRateLimitMax: parseInt(process.env.SOCKET_RATE_LIMIT_MAX, 10) || 100,
+    socketMaxConnectionsPerIp: parseNonNegativeInt(process.env.SOCKET_MAX_CONNECTIONS_PER_IP, 20),
+    socketRateLimitWindowMs: parsePositiveInt(process.env.SOCKET_RATE_LIMIT_WINDOW_MS, 10 * 1000),
+    socketRateLimitMax: parseNonNegativeInt(process.env.SOCKET_RATE_LIMIT_MAX, 100),
     apiBasePath: '/api/v1',
     swaggerDocument: yaml.load(fs.readFileSync(path.join(__dirname, '/api/swagger.yaml'), 'utf8')),
 };
@@ -451,6 +452,7 @@ app.get(`${config.apiBasePath}/connected`, (req, res) => {
         });
         return res.status(403).json({ error: getUnauthorizedError() });
     }
+    if (blockIfDisabled('connected', res)) return;
 
     //log.debug(req.query);
     const { user } = req.query;
@@ -468,7 +470,7 @@ app.get(`${config.apiBasePath}/connected`, (req, res) => {
     const baseUrl = `${req.protocol}://${req.get('Host')}`;
 
     // Generate the password part dynamically based on hostPasswordEnabled
-    const password = config.hostPasswordEnabled ? `&password=${config.hostPassword}` : '';
+    const password = config.hostPasswordEnabled ? `&password=${encodeURIComponent(config.hostPassword)}` : '';
 
     // Retrieve the list of connected users in the target room
     const users = getConnectedUsers(room);
@@ -479,7 +481,9 @@ app.get(`${config.apiBasePath}/connected`, (req, res) => {
     // Generate a list of user-to-call links for the provided user
     const connected = Array.from(users.values()).reduce((acc, connectedUser) => {
         if (user !== connectedUser) {
-            acc.push(`${baseUrl}/join?user=${user}&call=${connectedUser}${roomParam}${password}`);
+            acc.push(
+                `${baseUrl}/join?user=${encodeURIComponent(user)}&call=${encodeURIComponent(connectedUser)}${roomParam}${password}`
+            );
         }
         return acc;
     }, []);
@@ -567,7 +571,7 @@ app.post(`${config.apiBasePath}/pushSubscription`, express.json(), (req, res) =>
     if (!config.pushEnabled) {
         return res.status(400).json({ error: 'Push notifications not enabled' });
     }
-    const { subscription } = req.body;
+    const { subscription } = req.body || {};
     if (!subscription || !isTrustedPushEndpoint(subscription.endpoint)) {
         return res.status(400).json({ error: 'Invalid subscription' });
     }
@@ -593,8 +597,8 @@ app.post('/api/hostPasswordValidate', (req, res) => {
         return res.status(429).json({ success: false, error: 'Too many password attempts. Please try again later.' });
     }
 
-    const { password } = req.body;
-    const success = password === config.hostPassword;
+    const { password } = req.body || {};
+    const success = typeof password === 'string' && password === config.hostPassword;
     if (config.hostPasswordEnabled) {
         if (success) {
             hostPasswordAttemptLimiter.reset(ip);
@@ -1022,7 +1026,11 @@ function handleConnection(socket) {
         clearTimeout(interruptedCall?.timer);
         interruptedCalls.delete(key);
 
-        const isSameClient = isReplacing || interruptedCall?.sessionToken === data.sessionToken;
+        const isSameClient =
+            isReplacing ||
+            (typeof data.sessionToken === 'string' &&
+                Boolean(interruptedCall) &&
+                interruptedCall.sessionToken === data.sessionToken);
         // Anyone else taking this name, or a client no longer in the call, must not inherit it
         if (!isSameClient || data.inCall !== true) {
             endCallsForUser(room, name);
@@ -1301,7 +1309,12 @@ function handleConnection(socket) {
 
     // Function to handle chat messages
     function handleChatMessage(data) {
-        const { text, from } = data;
+        const { from } = data;
+        let { text } = data;
+        if (typeof text !== 'string') return;
+        text = text.trim();
+        if (text.length === 0) return;
+        if (text.length > 5000) text = text.substring(0, 5000);
         log.debug('Chat message from', from, ':', text);
 
         // Broadcast the chat message to other clients in the same room
