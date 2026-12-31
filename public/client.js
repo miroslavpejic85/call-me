@@ -1720,6 +1720,7 @@ function getScreenSender(kind) {
 
 // Toggle video stream — actually stop/restart the camera to release hardware (turn off LED)
 async function handleVideoClick() {
+    if (!stream) return;
     const videoTrack = stream.getVideoTracks()[0];
     const isCameraOn = videoTrack && videoTrack.readyState === 'live' && videoTrack.enabled;
 
@@ -1794,6 +1795,7 @@ async function handleVideoClick() {
 
 // Toggle audio stream
 async function handleAudioClick() {
+    if (!stream) return;
     // Not requested on join because of the URL: ask for the microphone now
     if (!stream.getAudioTracks().length && joinMediaParams.audio === false) {
         audioBtn.disabled = true;
@@ -1943,6 +1945,7 @@ function detectCameraFacingMode(stream) {
 
 // Function to swap between user-facing and environment cameras
 async function swapCamera() {
+    if (!stream) return;
     camera = camera === 'user' ? 'environment' : 'user';
 
     const videoConstraints = camera === 'user' ? true : { facingMode: { exact: camera } };
@@ -2051,6 +2054,7 @@ async function refreshPeerVideoStreams(newStream) {
 
 // Check video audio status
 function checkVideoAudioStatus() {
+    if (!stream) return;
     if (videoBtn.classList.contains('btn-danger')) {
         const videoTrack = stream.getVideoTracks()[0];
         if (videoTrack && videoTrack.readyState === 'live') {
@@ -2302,6 +2306,7 @@ function handlePing(data) {
 function handleNotFound(data) {
     const { username } = data;
     hideCallingOverlay();
+    pendingUser = null;
     handleError(t('errors.userNotFound', { username }));
     // Remove from user list if present
     allConnectedUsers = allConnectedUsers.filter((u) => u !== username);
@@ -2313,6 +2318,7 @@ function handleNotFound(data) {
 function handlePushSent(data) {
     const { username } = data;
     hideCallingOverlay();
+    pendingUser = null;
     toast(
         t('push.notificationSent', { username }) ||
             `Notification sent to ${username}. Waiting for them to come online...`,
@@ -4524,7 +4530,7 @@ function toggleChatEmoji() {
 function generateChatExportText() {
     const messages = chatMessages.children;
 
-    if (messages.length === 0) {
+    if (!thereAreChatMessages()) {
         return null;
     }
 

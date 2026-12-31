@@ -36,6 +36,7 @@ const options = {
 
 module.exports = class Logs {
     constructor(appName = 'call-me') {
+        this.rawAppName = appName;
         this.appName = colors.yellow(appName);
         this.debugOn = LOGS_DEBUG;
         this.timeStart = Date.now();
@@ -52,12 +53,12 @@ module.exports = class Logs {
             this.timeEnd = Date.now();
             this.timeElapsedMs = this.getFormatTime(Math.floor(this.timeEnd - this.timeStart));
             if (LOGS_JSON) {
-                this.jsonLog('debug', this.appName, msg, op, { elapsed: this.timeElapsedMs });
+                this.jsonLog('debug', this.rawAppName, msg, op, { elapsed: this.timeElapsedMs });
             } else {
                 console.debug(
                     '[' + this.getDateTime() + '] [' + this.appName + '] ' + msg,
                     util.inspect(op, options),
-                    this.timeElapsedMs
+                    colors.magenta(this.timeElapsedMs)
                 );
             }
             this.timeStart = Date.now();
@@ -67,7 +68,7 @@ module.exports = class Logs {
 
     log(msg, op = '') {
         if (LOGS_JSON) {
-            this.jsonLog('log', this.appName, msg, op);
+            this.jsonLog('log', this.rawAppName, msg, op);
         } else {
             console.log('[' + this.getDateTime() + '] [' + this.appName + '] ' + msg, util.inspect(op, options));
         }
@@ -76,7 +77,7 @@ module.exports = class Logs {
 
     info(msg, op = '') {
         if (LOGS_JSON) {
-            this.jsonLog('info', this.appName, msg, op);
+            this.jsonLog('info', this.rawAppName, msg, op);
         } else {
             console.info(
                 '[' + this.getDateTime() + '] [' + this.appName + '] ' + colors.green(msg),
@@ -88,9 +89,9 @@ module.exports = class Logs {
 
     warn(msg, op = '') {
         if (LOGS_JSON) {
-            this.jsonLog('warn', this.appName, msg, op);
+            this.jsonLog('warn', this.rawAppName, msg, op);
         } else {
-            console.info(
+            console.warn(
                 '[' + this.getDateTime() + '] [' + this.appName + '] ' + colors.yellow(msg),
                 util.inspect(op, options)
             );
@@ -100,9 +101,9 @@ module.exports = class Logs {
 
     error(msg, op = '') {
         if (LOGS_JSON) {
-            this.jsonLog('error', this.appName, msg, op);
+            this.jsonLog('error', this.rawAppName, msg, op);
         } else {
-            console.info(
+            console.error(
                 '[' + this.getDateTime() + '] [' + this.appName + '] ' + colors.red(msg),
                 util.inspect(op, options)
             );
@@ -141,10 +142,10 @@ module.exports = class Logs {
             time = Math.floor((ms / 1000 / 60) % 60);
             type = 'm';
         }
-        if (ms >= (3, 6e6)) {
+        if (ms >= 3.6e6) {
             time = Math.floor((ms / 1000 / 60 / 60) % 24);
             type = 'h';
         }
-        return colors.magenta('+' + time + type);
+        return '+' + time + type;
     }
 };

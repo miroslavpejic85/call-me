@@ -77,9 +77,11 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 self.addEventListener('pushsubscriptionchange', (event) => {
+    const options = event.oldSubscription?.options;
+    if (!options) return;
     event.waitUntil(
         self.registration.pushManager
-            .subscribe(event.oldSubscription.options)
+            .subscribe(options)
             .then((subscription) => {
                 // Notify the server about the new subscription
                 return fetch('/api/v1/pushSubscription', {
